@@ -27,6 +27,7 @@ public partial class FrmPresupuesto : Form
         servicios = new List<ServicioInputDto>();
 
         dgvItems.AutoGenerateColumns = false;
+        dtpHoraInicio.Value = HoraInicioPorDefecto();
 
         CargarCatalogo();
         SuscribirRecalculo();
@@ -63,6 +64,12 @@ public partial class FrmPresupuesto : Form
         nudNinos.ValueChanged += DatoDelEvento_Changed;
         nudDuracion.ValueChanged += DatoDelEvento_Changed;
         dtpFecha.ValueChanged += DatoDelEvento_Changed;
+        dtpHoraInicio.ValueChanged += DatoDelEvento_Changed;
+    }
+
+    private static DateTime HoraInicioPorDefecto()
+    {
+        return DateTime.Today.AddHours(21);
     }
 
     private void DatoDelEvento_Changed(object? sender, EventArgs e)
@@ -102,6 +109,7 @@ public partial class FrmPresupuesto : Form
         input.EmailCliente = txtEmail.Text;
         input.TelefonoCliente = txtTelefono.Text;
         input.FechaEvento = dtpFecha.Value.Date;
+        input.HoraInicio = TimeOnly.FromDateTime(dtpHoraInicio.Value);
         input.DuracionHoras = (int)nudDuracion.Value;
         input.CantidadAdultos = (int)nudAdultos.Value;
         input.CantidadNinos = (int)nudNinos.Value;
@@ -289,6 +297,7 @@ public partial class FrmPresupuesto : Form
         nudNinos.Value = 0;
         nudDuracion.Value = 4;
         dtpFecha.Value = DateTime.Today;
+        dtpHoraInicio.Value = HoraInicioPorDefecto();
 
         LimpiarResultado();
         txtNombre.Focus();

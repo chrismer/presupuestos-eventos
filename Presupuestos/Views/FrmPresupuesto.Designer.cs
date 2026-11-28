@@ -42,6 +42,8 @@ partial class FrmPresupuesto
         grpEvento = new GroupBox();
         lblFecha = new Label();
         dtpFecha = new DateTimePicker();
+        lblHoraInicio = new Label();
+        dtpHoraInicio = new DateTimePicker();
         lblDuracion = new Label();
         nudDuracion = new NumericUpDown();
         lblAdultos = new Label();
@@ -176,6 +178,8 @@ partial class FrmPresupuesto
         //
         grpEvento.Controls.Add(lblFecha);
         grpEvento.Controls.Add(dtpFecha);
+        grpEvento.Controls.Add(lblHoraInicio);
+        grpEvento.Controls.Add(dtpHoraInicio);
         grpEvento.Controls.Add(lblDuracion);
         grpEvento.Controls.Add(nudDuracion);
         grpEvento.Controls.Add(lblAdultos);
@@ -203,6 +207,23 @@ partial class FrmPresupuesto
         dtpFecha.Name = "dtpFecha";
         dtpFecha.Size = new Size(130, 23);
         dtpFecha.TabIndex = 0;
+        //
+        // lblHoraInicio
+        //
+        lblHoraInicio.AutoSize = true;
+        lblHoraInicio.Location = new Point(235, 28);
+        lblHoraInicio.Name = "lblHoraInicio";
+        lblHoraInicio.Text = "Inicio";
+        //
+        // dtpHoraInicio
+        //
+        dtpHoraInicio.CustomFormat = "HH:mm";
+        dtpHoraInicio.Format = DateTimePickerFormat.Custom;
+        dtpHoraInicio.Location = new Point(285, 25);
+        dtpHoraInicio.Name = "dtpHoraInicio";
+        dtpHoraInicio.ShowUpDown = true;
+        dtpHoraInicio.Size = new Size(80, 23);
+        dtpHoraInicio.TabIndex = 4;
         //
         // lblDuracion
         //
@@ -644,6 +665,8 @@ partial class FrmPresupuesto
     private GroupBox grpEvento;
     private Label lblFecha;
     private DateTimePicker dtpFecha;
+    private Label lblHoraInicio;
+    private DateTimePicker dtpHoraInicio;
     private Label lblDuracion;
     private NumericUpDown nudDuracion;
     private Label lblAdultos;

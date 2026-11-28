@@ -98,6 +98,46 @@ public class PresupuestoService : IPresupuestoService
         return resultado;
     }
 
+    public void Aprobar(int presupuestoId)
+    {
+        CambiarEstado(presupuestoId, EstadoPresupuesto.Aprobado);
+    }
+
+    public void Rechazar(int presupuestoId)
+    {
+        CambiarEstado(presupuestoId, EstadoPresupuesto.Rechazado);
+    }
+
+    private void CambiarEstado(int presupuestoId, EstadoPresupuesto nuevoEstado)
+    {
+        Presupuesto? presupuesto = presupuestoRepo.ObtenerPorId(presupuestoId);
+        if (presupuesto == null)
+        {
+            throw new NegocioException("No existe el presupuesto elegido.");
+        }
+
+        // CambiarEstado impide cambiar un presupuesto que no está Pendiente.
+        presupuesto.CambiarEstado(nuevoEstado);
+        presupuestoRepo.Actualizar(presupuesto);
+    }
+
+    /// <summary>La regla de superposición vive en Evento; acá sólo se recorre y se pregunta.</summary>
+    private void ValidarDisponibilidad(Evento evento)
+    {
+        foreach (Presupuesto existente in presupuestoRepo.ObtenerTodos())
+        {
+            if (existente.BloqueaSalon() && existente.Evento.SeSuperponeCon(evento))
+            {
+                throw new NegocioException(
+                    "El salón " + evento.Salon.Nombre + " ya está ocupado el " +
+                    existente.Evento.Inicio().ToString("dd/MM/yyyy") + " de " +
+                    existente.Evento.Inicio().ToString("HH:mm") + " a " +
+                    existente.Evento.Fin().ToString("HH:mm") +
+                    " (presupuesto " + existente.NumeroPresupuesto + ").");
+            }
+        }
+    }
+
     public void ValidarMenuEspecial(MenuEspecialInputDto especial)
     {
         // Se construye el objeto de dominio sólo para que valide; después se descarta.
@@ -153,7 +193,22 @@ public class PresupuestoService : IPresupuestoService
     {
         ArgumentNullException.ThrowIfNull(input);
 
-        Evento evento = new Evento(input.FechaEvento, input.DuracionHoras, input.CantidadAdultos, input.CantidadNinos);
+        Salon? salon = catalogoRepo.ObtenerSalonPorId(input.SalonId);
+        if (salon == null)
+        {
+            throw new NegocioException("Elegí un salón de la lista.");
+        }
+
+        Evento evento = new Evento(
+            input.FechaEvento,
+            input.HoraInicio,
+            input.DuracionHoras,
+            input.CantidadAdultos,
+            input.CantidadNinos,
+            salon);
+
+        ValidarDisponibilidad(evento);
+
         Presupuesto presupuesto = new Presupuesto(numero, cliente, evento);
 
         foreach (IFacturable item in ArmarItems(input, evento))
@@ -172,12 +227,7 @@ public class PresupuestoService : IPresupuestoService
     {
         List<IFacturable> items = new List<IFacturable>();
 
-        Salon? salon = catalogoRepo.ObtenerSalonPorId(input.SalonId);
-        if (salon == null)
-        {
-            throw new NegocioException("Elegí un salón de la lista.");
-        }
-
+        Salon salon = evento.Salon;
         int totalInvitados = evento.CalcularTotalInvitados();
         if (!salon.AdmiteInvitados(totalInvitados))
         {

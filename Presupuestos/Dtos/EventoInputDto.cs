@@ -8,6 +8,7 @@ public class EventoInputDto
     public string EmailCliente { get; set; } = string.Empty;
     public string TelefonoCliente { get; set; } = string.Empty;
     public DateTime FechaEvento { get; set; }
+    public TimeOnly HoraInicio { get; set; }
     public int DuracionHoras { get; set; }
     public int CantidadAdultos { get; set; }
     public int CantidadNinos { get; set; }

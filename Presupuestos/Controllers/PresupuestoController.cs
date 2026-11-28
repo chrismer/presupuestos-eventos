@@ -41,6 +41,16 @@ public class PresupuestoController
         return presupuestoService.ListarTodos();
     }
 
+    public void Aprobar(int presupuestoId)
+    {
+        presupuestoService.Aprobar(presupuestoId);
+    }
+
+    public void Rechazar(int presupuestoId)
+    {
+        presupuestoService.Rechazar(presupuestoId);
+    }
+
     public void ValidarMenuEspecial(MenuEspecialInputDto especial)
     {
         presupuestoService.ValidarMenuEspecial(especial);

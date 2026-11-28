@@ -114,6 +114,12 @@ public class Presupuesto
         return Estado == EstadoPresupuesto.Pendiente;
     }
 
+    /// <summary>Pendiente y Aprobado ocupan el salón; Rechazado y Vencido lo liberan.</summary>
+    public bool BloqueaSalon()
+    {
+        return Estado == EstadoPresupuesto.Pendiente || Estado == EstadoPresupuesto.Aprobado;
+    }
+
     public void AsignarRutaPdf(string ruta)
     {
         if (string.IsNullOrWhiteSpace(ruta))

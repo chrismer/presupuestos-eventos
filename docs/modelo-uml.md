@@ -73,13 +73,18 @@ Cliente
 Evento
 ------------------------------------------------------------
 + FechaEvento: DateTime {readOnly}
++ HoraInicio: TimeOnly {readOnly}
 + DuracionHoras: int {readOnly}
 + CantidadAdultos: int {readOnly}
 + CantidadNinos: int {readOnly}
++ Salon: Salon {readOnly}
 ------------------------------------------------------------
-+ Evento(fechaEvento: DateTime, duracionHoras: int, cantidadAdultos: int, cantidadNinos: int)
++ Evento(fechaEvento: DateTime, horaInicio: TimeOnly, duracionHoras: int, cantidadAdultos: int, cantidadNinos: int, salon: Salon)
 + ActualizarInvitados(nuevosAdultos: int, nuevosNinos: int): void
 + CalcularTotalInvitados(): int
++ Inicio(): DateTime
++ Fin(): DateTime
++ SeSuperponeCon(otro: Evento): bool
 - ValidarCantidades(adultos: int, ninos: int): void {static}
 ```
 
@@ -238,6 +243,7 @@ Presupuesto
 + CalcularTotal(): decimal
 + CambiarEstado(nuevoEstado: EstadoPresupuesto): void
 + PuedeActualizarse(): bool
++ BloqueaSalon(): bool
 + AsignarRutaPdf(ruta: string): void
 + AsignarId(id: int): void
 ```
@@ -254,6 +260,7 @@ Presupuesto
 | Composición | `Presupuesto` ◆ | `IFacturable` | 1 — 0..* | `items: List<IFacturable>` |
 | Composición | `Presupuesto` ◆ | `Evento` | 1 — 1 | `Evento: Evento` |
 | Asociación | `Presupuesto` → | `Cliente` | 0..* — 0..1 | `Cliente: Cliente?` |
+| Asociación | `Evento` → | `Salon` | 0..* — 1 | `Salon: Salon` |
 | Composición | `ItemMenu` ◆ | `MenuEspecialSolicitado` | 1 — 0..* | `menusEspeciales: List<MenuEspecialSolicitado>` |
 | Asociación | `ItemMenu` → | `TipoMenuBase` | 0..* — 1 | `MenuBase: TipoMenuBase` |
 | Asociación | `MenuEspecialSolicitado` → | `TipoMenuEspecial` | 0..* — 1 | `Tipo: TipoMenuEspecial` |
@@ -268,8 +275,8 @@ Notas:
   único presupuesto y no se comparte.
 - Las asociaciones con `TipoMenuBase` y `TipoMenuEspecial` se conservan sólo para el nombre. Los precios se copian
   al crear el ítem (`PrecioAdulto`, `PrecioNino`, `PrecioUnitario`).
-- `Salon` no tiene relaciones con otras clases del dominio. El service copia su nombre y su costo al crear un
-  `ItemLugar`.
+- `Evento` conoce su `Salon` para controlar la disponibilidad (`SeSuperponeCon` compara por `Salon.Id`). El
+  `ItemLugar` no apunta al salón: el service copia su nombre y su costo al crearlo.
 
 ```mermaid
 classDiagram
@@ -293,6 +300,7 @@ classDiagram
     Presupuesto "1" *-- "0..*" IFacturable : items
     Presupuesto "1" *-- "1" Evento : evento
     Presupuesto "0..*" --> "0..1" Cliente : cliente
+    Evento "0..*" --> "1" Salon : salon
     Presupuesto "0..*" --> "1" EstadoPresupuesto : estado
     ItemMenu "1" *-- "0..*" MenuEspecialSolicitado : menusEspeciales
     ItemMenu "0..*" --> "1" TipoMenuBase : menuBase

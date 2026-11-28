@@ -12,6 +12,10 @@ public interface IPresupuestoService
 
     List<PresupuestoDto> ListarTodos();
 
+    void Aprobar(int presupuestoId);
+
+    void Rechazar(int presupuestoId);
+
     /// <summary>Tira NegocioException si el pedido de menú especial no es válido.</summary>
     void ValidarMenuEspecial(MenuEspecialInputDto especial);
 

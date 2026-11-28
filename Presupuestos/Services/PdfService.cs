@@ -27,7 +27,11 @@ public class PdfService : IPdfService
     {
         ArgumentNullException.ThrowIfNull(presupuesto);
 
-        string ruta = Path.Combine(carpetaSalida, presupuesto.NumeroPresupuesto + ".pdf");
+        // Número + fecha y hora de confección: la numeración en memoria se reinicia con la app
+        // y así un PDF nuevo no pisa a uno anterior con el mismo número.
+        string nombreArchivo = presupuesto.NumeroPresupuesto + "_"
+            + presupuesto.FechaConfeccion.ToString("yyyyMMdd-HHmm") + ".pdf";
+        string ruta = Path.Combine(carpetaSalida, nombreArchivo);
         string fechaConfeccion = presupuesto.FechaConfeccion.ToString("dd/MM/yyyy");
         string fechaEvento = presupuesto.FechaEvento.ToString("dd/MM/yyyy");
 

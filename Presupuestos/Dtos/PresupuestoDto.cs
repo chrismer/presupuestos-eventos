@@ -8,6 +8,8 @@ public class PresupuestoDto
     public string Estado { get; set; } = string.Empty;
     public string NombreCliente { get; set; } = string.Empty;
     public DateTime FechaEvento { get; set; }
+    public TimeOnly HoraInicio { get; set; }
+    public TimeOnly HoraFin { get; set; }
     public int TotalInvitados { get; set; }
     public List<ItemDto> Items { get; set; } = new List<ItemDto>();
     public decimal Total { get; set; }

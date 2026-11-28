@@ -37,9 +37,13 @@ partial class FrmHistorial
         colFechaConfeccion = new DataGridViewTextBoxColumn();
         colCliente = new DataGridViewTextBoxColumn();
         colFechaEvento = new DataGridViewTextBoxColumn();
+        colHorario = new DataGridViewTextBoxColumn();
         colInvitados = new DataGridViewTextBoxColumn();
         colTotal = new DataGridViewTextBoxColumn();
+        colEstado = new DataGridViewTextBoxColumn();
         btnAbrirPdf = new Button();
+        btnAprobar = new Button();
+        btnRechazar = new Button();
         btnCerrar = new Button();
         ((System.ComponentModel.ISupportInitialize)dgvHistorial).BeginInit();
         SuspendLayout();
@@ -50,14 +54,14 @@ partial class FrmHistorial
         dgvHistorial.AllowUserToDeleteRows = false;
         dgvHistorial.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         dgvHistorial.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        dgvHistorial.Columns.AddRange(new DataGridViewColumn[] { colNumero, colFechaConfeccion, colCliente, colFechaEvento, colInvitados, colTotal });
+        dgvHistorial.Columns.AddRange(new DataGridViewColumn[] { colNumero, colFechaConfeccion, colCliente, colFechaEvento, colHorario, colInvitados, colTotal, colEstado });
         dgvHistorial.Location = new Point(12, 12);
         dgvHistorial.MultiSelect = false;
         dgvHistorial.Name = "dgvHistorial";
         dgvHistorial.ReadOnly = true;
         dgvHistorial.RowHeadersVisible = false;
         dgvHistorial.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        dgvHistorial.Size = new Size(776, 380);
+        dgvHistorial.Size = new Size(936, 380);
         dgvHistorial.TabIndex = 0;
         dgvHistorial.CellFormatting += dgvHistorial_CellFormatting;
         //
@@ -97,6 +101,13 @@ partial class FrmHistorial
         colFechaEvento.Name = "colFechaEvento";
         colFechaEvento.ReadOnly = true;
         //
+        // colHorario
+        //
+        colHorario.FillWeight = 16F;
+        colHorario.HeaderText = "Horario";
+        colHorario.Name = "colHorario";
+        colHorario.ReadOnly = true;
+        //
         // colInvitados
         //
         colInvitados.DataPropertyName = "TotalInvitados";
@@ -117,6 +128,14 @@ partial class FrmHistorial
         colTotal.Name = "colTotal";
         colTotal.ReadOnly = true;
         //
+        // colEstado
+        //
+        colEstado.DataPropertyName = "Estado";
+        colEstado.FillWeight = 12F;
+        colEstado.HeaderText = "Estado";
+        colEstado.Name = "colEstado";
+        colEstado.ReadOnly = true;
+        //
         // btnAbrirPdf
         //
         btnAbrirPdf.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
@@ -128,10 +147,32 @@ partial class FrmHistorial
         btnAbrirPdf.UseVisualStyleBackColor = true;
         btnAbrirPdf.Click += btnAbrirPdf_Click;
         //
+        // btnAprobar
+        //
+        btnAprobar.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        btnAprobar.Location = new Point(160, 404);
+        btnAprobar.Name = "btnAprobar";
+        btnAprobar.Size = new Size(140, 32);
+        btnAprobar.TabIndex = 3;
+        btnAprobar.Text = "Aprobar";
+        btnAprobar.UseVisualStyleBackColor = true;
+        btnAprobar.Click += btnAprobar_Click;
+        //
+        // btnRechazar
+        //
+        btnRechazar.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        btnRechazar.Location = new Point(308, 404);
+        btnRechazar.Name = "btnRechazar";
+        btnRechazar.Size = new Size(140, 32);
+        btnRechazar.TabIndex = 4;
+        btnRechazar.Text = "Rechazar";
+        btnRechazar.UseVisualStyleBackColor = true;
+        btnRechazar.Click += btnRechazar_Click;
+        //
         // btnCerrar
         //
         btnCerrar.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-        btnCerrar.Location = new Point(648, 404);
+        btnCerrar.Location = new Point(808, 404);
         btnCerrar.Name = "btnCerrar";
         btnCerrar.Size = new Size(140, 32);
         btnCerrar.TabIndex = 2;
@@ -143,9 +184,11 @@ partial class FrmHistorial
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(800, 448);
+        ClientSize = new Size(960, 448);
         Controls.Add(dgvHistorial);
         Controls.Add(btnAbrirPdf);
+        Controls.Add(btnAprobar);
+        Controls.Add(btnRechazar);
         Controls.Add(btnCerrar);
         MinimumSize = new Size(600, 300);
         Name = "FrmHistorial";
@@ -162,8 +205,12 @@ partial class FrmHistorial
     private DataGridViewTextBoxColumn colFechaConfeccion;
     private DataGridViewTextBoxColumn colCliente;
     private DataGridViewTextBoxColumn colFechaEvento;
+    private DataGridViewTextBoxColumn colHorario;
     private DataGridViewTextBoxColumn colInvitados;
     private DataGridViewTextBoxColumn colTotal;
+    private DataGridViewTextBoxColumn colEstado;
     private Button btnAbrirPdf;
+    private Button btnAprobar;
+    private Button btnRechazar;
     private Button btnCerrar;
 }

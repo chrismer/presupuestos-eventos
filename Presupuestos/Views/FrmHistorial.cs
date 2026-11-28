@@ -43,13 +43,68 @@ public partial class FrmHistorial : Form
             e.Value = FormatoMoneda.Formatear(monto);
             e.FormattingApplied = true;
         }
+        else if (e.ColumnIndex == colHorario.Index
+            && dgvHistorial.Rows[e.RowIndex].DataBoundItem is PresupuestoDto fila)
+        {
+            e.Value = fila.HoraInicio.ToString("HH:mm") + " a " + fila.HoraFin.ToString("HH:mm");
+            e.FormattingApplied = true;
+        }
+    }
+
+    private PresupuestoDto? ObtenerSeleccionado()
+    {
+        if (dgvHistorial.CurrentRow?.DataBoundItem is PresupuestoDto seleccionado)
+        {
+            return seleccionado;
+        }
+
+        Mensajes.Advertencia("Elegí un presupuesto de la lista.");
+        return null;
+    }
+
+    private void btnAprobar_Click(object? sender, EventArgs e)
+    {
+        PresupuestoDto? seleccionado = ObtenerSeleccionado();
+        if (seleccionado == null)
+        {
+            return;
+        }
+
+        try
+        {
+            controller.Aprobar(seleccionado.Id);
+            CargarGrilla();
+        }
+        catch (NegocioException ex)
+        {
+            Mensajes.Advertencia(ex.Message);
+        }
+    }
+
+    private void btnRechazar_Click(object? sender, EventArgs e)
+    {
+        PresupuestoDto? seleccionado = ObtenerSeleccionado();
+        if (seleccionado == null)
+        {
+            return;
+        }
+
+        try
+        {
+            controller.Rechazar(seleccionado.Id);
+            CargarGrilla();
+        }
+        catch (NegocioException ex)
+        {
+            Mensajes.Advertencia(ex.Message);
+        }
     }
 
     private void btnAbrirPdf_Click(object? sender, EventArgs e)
     {
-        if (dgvHistorial.CurrentRow?.DataBoundItem is not PresupuestoDto seleccionado)
+        PresupuestoDto? seleccionado = ObtenerSeleccionado();
+        if (seleccionado == null)
         {
-            Mensajes.Advertencia("Elegí un presupuesto de la lista.");
             return;
         }
 
