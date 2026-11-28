@@ -4,6 +4,7 @@ public class PresupuestoDto
 {
     public int Id { get; set; }
     public string NumeroPresupuesto { get; set; } = string.Empty;
+    public DateTime FechaConfeccion { get; set; }
     public string Estado { get; set; } = string.Empty;
     public string NombreCliente { get; set; } = string.Empty;
     public DateTime FechaEvento { get; set; }

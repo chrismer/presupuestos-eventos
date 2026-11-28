@@ -50,7 +50,7 @@ public class TipoMenuBase
     {
         if (id <= 0)
         {
-            throw new NegocioException("El id del menú base debe ser mayor a cero.");
+            throw new ArgumentOutOfRangeException(nameof(id), id, "El id del menú base debe ser mayor a cero.");
         }
 
         if (Id != 0)

@@ -16,6 +16,7 @@ public static class PresupuestoMapper
         PresupuestoDto dto = new PresupuestoDto();
         dto.Id = p.Id;
         dto.NumeroPresupuesto = p.NumeroPresupuesto;
+        dto.FechaConfeccion = p.FechaConfeccion;
         dto.Estado = p.Estado.ToString();
         dto.NombreCliente = p.Cliente == null ? string.Empty : p.Cliente.NombreCompleto();
         dto.FechaEvento = p.Evento.FechaEvento;

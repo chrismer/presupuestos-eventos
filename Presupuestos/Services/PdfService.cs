@@ -28,7 +28,7 @@ public class PdfService : IPdfService
         ArgumentNullException.ThrowIfNull(presupuesto);
 
         string ruta = Path.Combine(carpetaSalida, presupuesto.NumeroPresupuesto + ".pdf");
-        string fechaEmision = DateTime.Now.ToString("dd/MM/yyyy");
+        string fechaConfeccion = presupuesto.FechaConfeccion.ToString("dd/MM/yyyy");
         string fechaEvento = presupuesto.FechaEvento.ToString("dd/MM/yyyy");
 
         Document documento = Document.Create(container =>
@@ -42,7 +42,7 @@ public class PdfService : IPdfService
                 page.Header().Column(columna =>
                 {
                     columna.Item().Text("Presupuesto " + presupuesto.NumeroPresupuesto).FontSize(20).Bold();
-                    columna.Item().Text("Fecha de emisión: " + fechaEmision);
+                    columna.Item().Text("Fecha de confección: " + fechaConfeccion);
                 });
 
                 page.Content().PaddingVertical(1, Unit.Centimetre).Column(columna =>

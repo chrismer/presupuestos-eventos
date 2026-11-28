@@ -48,17 +48,22 @@ public class PresupuestoService : IPresupuestoService
         // 1. Datos obligatorios del cliente.
         ValidarDatosCliente(input);
 
-        // 2. Cliente: se reusa si ya existe ese email; si no, se crea y se guarda.
-        Cliente? cliente = clienteRepo.BuscarPorEmail(input.EmailCliente);
-        if (cliente == null)
+        // 2. Cliente: se reusa si ya existe ese email; si no, se crea pero todavía no se guarda.
+        Cliente? clienteExistente = clienteRepo.BuscarPorEmail(input.EmailCliente);
+        bool esClienteNuevo = clienteExistente == null;
+        Cliente cliente = clienteExistente
+            ?? new Cliente(input.NombreCliente, input.ApellidoCliente, input.EmailCliente, input.TelefonoCliente);
+
+        // 3. Número definitivo y armado completo (ArmarPresupuesto termina con CalcularTotal).
+        string numero = presupuestoRepo.ObtenerSiguienteNumero();
+        Presupuesto presupuesto = ArmarPresupuesto(input, numero, cliente);
+
+        // Recién con todo válido se guarda: primero el cliente nuevo, después el presupuesto.
+        if (esClienteNuevo)
         {
-            cliente = new Cliente(input.NombreCliente, input.ApellidoCliente, input.EmailCliente, input.TelefonoCliente);
             clienteRepo.Guardar(cliente);
         }
 
-        // 3. Número definitivo, armado y guardado.
-        string numero = presupuestoRepo.ObtenerSiguienteNumero();
-        Presupuesto presupuesto = ArmarPresupuesto(input, numero, cliente);
         presupuestoRepo.Guardar(presupuesto);
 
         // 4. PDF y ruta.
