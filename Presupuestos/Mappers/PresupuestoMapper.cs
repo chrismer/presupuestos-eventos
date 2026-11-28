@@ -51,14 +51,4 @@ public static class PresupuestoMapper
             _ => throw new ArgumentOutOfRangeException(nameof(dto), dto, "Tipo de invitado desconocido.")
         };
     }
-
-    public static TipoInvitadoDto ATipoInvitadoDto(TipoInvitado tipo)
-    {
-        return tipo switch
-        {
-            TipoInvitado.Adulto => TipoInvitadoDto.Adulto,
-            TipoInvitado.Nino => TipoInvitadoDto.Nino,
-            _ => throw new ArgumentOutOfRangeException(nameof(tipo), tipo, "Tipo de invitado desconocido.")
-        };
-    }
 }
