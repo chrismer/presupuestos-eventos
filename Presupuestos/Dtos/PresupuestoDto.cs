@@ -1,0 +1,14 @@
+namespace Presupuestos.Dtos;
+
+public class PresupuestoDto
+{
+    public int Id { get; set; }
+    public string NumeroPresupuesto { get; set; } = string.Empty;
+    public string Estado { get; set; } = string.Empty;
+    public string NombreCliente { get; set; } = string.Empty;
+    public DateTime FechaEvento { get; set; }
+    public int TotalInvitados { get; set; }
+    public List<ItemDto> Items { get; set; } = new List<ItemDto>();
+    public decimal Total { get; set; }
+    public string RutaPdf { get; set; } = string.Empty;
+}
