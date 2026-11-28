@@ -38,4 +38,15 @@ public class MenuEspecialSolicitado
     {
         return Cantidad * PrecioUnitario;
     }
+
+    /// <summary>Lo usa ItemMenu cuando se pide otra vez el mismo menú para el mismo tipo de invitado.</summary>
+    internal void SumarCantidad(int cantidad)
+    {
+        if (cantidad <= 0)
+        {
+            throw new NegocioException("La cantidad de un menú especial debe ser mayor a cero.");
+        }
+
+        Cantidad += cantidad;
+    }
 }

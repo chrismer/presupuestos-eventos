@@ -2,6 +2,7 @@ using Presupuestos.Controllers;
 using Presupuestos.Repositories;
 using Presupuestos.Repositories.Memoria;
 using Presupuestos.Services;
+using Presupuestos.Views;
 
 namespace Presupuestos;
 
@@ -33,8 +34,8 @@ static class Program
         // Controller: lo único que conoce la vista.
         PresupuestoController controller = new PresupuestoController(presupuestoService, catalogoService);
 
-        // Temporal: en la etapa 7 se reemplaza por new FrmPresupuesto(controller).
-        Application.Run(new Form1());
+        // Ventana principal.
+        Application.Run(new FrmPresupuesto(controller));
     }
 
     private static void MostrarErrorInesperado(object sender, ThreadExceptionEventArgs e)

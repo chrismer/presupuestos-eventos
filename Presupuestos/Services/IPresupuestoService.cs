@@ -11,4 +11,10 @@ public interface IPresupuestoService
     PresupuestoDto CalcularYGuardar(EventoInputDto input);
 
     List<PresupuestoDto> ListarTodos();
+
+    /// <summary>Tira NegocioException si el pedido de menú especial no es válido.</summary>
+    void ValidarMenuEspecial(MenuEspecialInputDto especial);
+
+    /// <summary>Tira NegocioException si el servicio adicional no es válido.</summary>
+    void ValidarServicio(ServicioInputDto servicio);
 }

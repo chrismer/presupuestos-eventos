@@ -4,7 +4,7 @@ Refleja el código de `Presupuestos/Models` y `Presupuestos/Common` tal como est
 
 ## Convenciones
 
-- Visibilidad: `+` public, `-` private, `#` protected.
+- Visibilidad: `+` public, `-` private, `#` protected, `~` internal (visible sólo dentro del proyecto).
 - Atributos y propiedades: `nombre: Tipo`. Métodos: `nombre(parámetro: Tipo): TipoRetorno`.
 - `{readOnly}`: propiedad `{ get; private set; }` o de sólo `get` (nadie de afuera la modifica), o campo `readonly`.
 - `{abstract}`: clase o método abstracto. `{static}`: miembro estático.
@@ -214,6 +214,7 @@ MenuEspecialSolicitado
 ------------------------------------------------------------
 + MenuEspecialSolicitado(tipo: TipoMenuEspecial, tipoInvitado: TipoInvitado, cantidad: int)
 + CalcularSubtotal(): decimal
+~ SumarCantidad(cantidad: int): void
 ```
 
 ### Presupuesto

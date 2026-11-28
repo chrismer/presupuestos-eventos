@@ -40,4 +40,14 @@ public class PresupuestoController
     {
         return presupuestoService.ListarTodos();
     }
+
+    public void ValidarMenuEspecial(MenuEspecialInputDto especial)
+    {
+        presupuestoService.ValidarMenuEspecial(especial);
+    }
+
+    public void ValidarServicio(ServicioInputDto servicio)
+    {
+        presupuestoService.ValidarServicio(servicio);
+    }
 }

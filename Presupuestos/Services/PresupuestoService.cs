@@ -98,6 +98,39 @@ public class PresupuestoService : IPresupuestoService
         return resultado;
     }
 
+    public void ValidarMenuEspecial(MenuEspecialInputDto especial)
+    {
+        // Se construye el objeto de dominio sólo para que valide; después se descarta.
+        CrearMenuEspecial(especial);
+    }
+
+    public void ValidarServicio(ServicioInputDto servicio)
+    {
+        // Se construye el objeto de dominio sólo para que valide; después se descarta.
+        CrearServicio(servicio);
+    }
+
+    private MenuEspecialSolicitado CrearMenuEspecial(MenuEspecialInputDto especial)
+    {
+        ArgumentNullException.ThrowIfNull(especial);
+
+        TipoMenuEspecial? tipo = catalogoRepo.ObtenerMenuEspecialPorId(especial.MenuEspecialId);
+        if (tipo == null)
+        {
+            throw new NegocioException("Uno de los menús especiales elegidos no existe en el catálogo.");
+        }
+
+        TipoInvitado tipoInvitado = PresupuestoMapper.ATipoInvitado(especial.TipoInvitado);
+        return new MenuEspecialSolicitado(tipo, tipoInvitado, especial.Cantidad);
+    }
+
+    private static ItemServicioAdicional CrearServicio(ServicioInputDto servicio)
+    {
+        ArgumentNullException.ThrowIfNull(servicio);
+
+        return new ItemServicioAdicional(TituloServicio, servicio.Descripcion, servicio.Monto);
+    }
+
     private static void ValidarDatosCliente(EventoInputDto input)
     {
         if (string.IsNullOrWhiteSpace(input.NombreCliente))
@@ -164,21 +197,14 @@ public class PresupuestoService : IPresupuestoService
         ItemMenu itemMenu = new ItemMenu(TituloMenu, menuBase);
         foreach (MenuEspecialInputDto especial in input.MenusEspeciales)
         {
-            TipoMenuEspecial? tipo = catalogoRepo.ObtenerMenuEspecialPorId(especial.MenuEspecialId);
-            if (tipo == null)
-            {
-                throw new NegocioException("Uno de los menús especiales elegidos no existe en el catálogo.");
-            }
-
-            TipoInvitado tipoInvitado = PresupuestoMapper.ATipoInvitado(especial.TipoInvitado);
-            itemMenu.AgregarMenuEspecial(new MenuEspecialSolicitado(tipo, tipoInvitado, especial.Cantidad));
+            itemMenu.AgregarMenuEspecial(CrearMenuEspecial(especial));
         }
 
         items.Add(itemMenu);
 
         foreach (ServicioInputDto servicio in input.ServiciosAdicionales)
         {
-            items.Add(new ItemServicioAdicional(TituloServicio, servicio.Descripcion, servicio.Monto));
+            items.Add(CrearServicio(servicio));
         }
 
         return items;

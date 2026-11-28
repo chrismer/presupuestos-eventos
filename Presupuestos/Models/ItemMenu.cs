@@ -36,17 +36,20 @@ public class ItemMenu : ItemFacturable
         menusEspeciales = new List<MenuEspecialSolicitado>();
     }
 
+    /// <summary>
+    /// Si ya hay un pedido del mismo menú especial para el mismo tipo de invitado, le suma la
+    /// cantidad (conserva el precio que ya tenía); si no, lo agrega.
+    /// </summary>
     public void AgregarMenuEspecial(MenuEspecialSolicitado m)
     {
         ArgumentNullException.ThrowIfNull(m);
 
         foreach (MenuEspecialSolicitado existente in menusEspeciales)
         {
-            if (existente.Tipo == m.Tipo && existente.TipoInvitado == m.TipoInvitado)
+            if (existente.Tipo.Id == m.Tipo.Id && existente.TipoInvitado == m.TipoInvitado)
             {
-                throw new NegocioException(
-                    "Ya se pidió el menú " + m.Tipo.Nombre + " para ese tipo de invitado. " +
-                    "Quitalo y volvé a agregarlo con la cantidad total.");
+                existente.SumarCantidad(m.Cantidad);
+                return;
             }
         }
 

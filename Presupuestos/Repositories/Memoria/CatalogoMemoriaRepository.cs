@@ -86,9 +86,9 @@ public sealed class CatalogoMemoriaRepository : ICatalogoRepository
     /// <summary>Datos de ejemplo en pesos argentinos.</summary>
     private void CargarDatosDeEjemplo()
     {
-        AgregarSalon(new Salon("Salón Los Aromos", 1800000m, 150));
+        AgregarSalon(new Salon("Los Aromos", 1800000m, 150));
         AgregarSalon(new Salon("Quinta La Arboleda", 2500000m, 250));
-        AgregarSalon(new Salon("Salón Mirador", 1200000m, 80));
+        AgregarSalon(new Salon("Mirador", 1200000m, 80));
 
         AgregarMenuBase(new TipoMenuBase("Clásico", 28000m, 16000m));
         AgregarMenuBase(new TipoMenuBase("Parrilla argentina", 35000m, 19000m));
