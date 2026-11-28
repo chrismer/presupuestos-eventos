@@ -19,9 +19,15 @@ public static class PresupuestoMapper
         dto.FechaConfeccion = p.FechaConfeccion;
         dto.Estado = p.Estado.ToString();
         dto.NombreCliente = p.Cliente == null ? string.Empty : p.Cliente.NombreCompleto();
+        dto.EmailCliente = p.Cliente == null ? string.Empty : p.Cliente.Email;
+        dto.TelefonoCliente = p.Cliente == null ? string.Empty : p.Cliente.Telefono;
+        dto.NombreSalon = p.Evento.Salon.Nombre;
         dto.FechaEvento = p.Evento.FechaEvento;
         dto.HoraInicio = TimeOnly.FromDateTime(p.Evento.Inicio());
         dto.HoraFin = TimeOnly.FromDateTime(p.Evento.Fin());
+        dto.DuracionHoras = p.Evento.DuracionHoras;
+        dto.CantidadAdultos = p.Evento.CantidadAdultos;
+        dto.CantidadNinos = p.Evento.CantidadNinos;
         dto.TotalInvitados = p.Evento.CalcularTotalInvitados();
         dto.Total = p.CalcularTotal();
         dto.RutaPdf = p.RutaPdf ?? string.Empty;

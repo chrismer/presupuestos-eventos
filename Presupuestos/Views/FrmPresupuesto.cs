@@ -21,6 +21,10 @@ public partial class FrmPresupuesto : Form
         ArgumentNullException.ThrowIfNull(controller);
 
         InitializeComponent();
+        Tema.Aplicar(this);
+        Tema.AplicarEncabezado(pnlEncabezado, lblTitulo);
+        Tema.AplicarBotonPrincipal(btnGuardar);
+        Tema.AplicarTotal(lblTotal);
 
         this.controller = controller;
         menusEspeciales = new List<MenuEspecialInputDto>();

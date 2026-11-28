@@ -30,6 +30,8 @@ partial class FrmPresupuesto
     {
         DataGridViewCellStyle estiloMontoServicio = new DataGridViewCellStyle();
         DataGridViewCellStyle estiloSubtotal = new DataGridViewCellStyle();
+        pnlEncabezado = new Panel();
+        lblTitulo = new Label();
         grpCliente = new GroupBox();
         lblNombre = new Label();
         txtNombre = new TextBox();
@@ -85,6 +87,7 @@ partial class FrmPresupuesto
         lblError = new Label();
         btnHistorial = new Button();
         btnGuardar = new Button();
+        pnlEncabezado.SuspendLayout();
         grpCliente.SuspendLayout();
         grpEvento.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)nudDuracion).BeginInit();
@@ -101,6 +104,22 @@ partial class FrmPresupuesto
         ((System.ComponentModel.ISupportInitialize)dgvItems).BeginInit();
         SuspendLayout();
         //
+        // pnlEncabezado
+        //
+        pnlEncabezado.Controls.Add(lblTitulo);
+        pnlEncabezado.Dock = DockStyle.Top;
+        pnlEncabezado.Location = new Point(0, 0);
+        pnlEncabezado.Name = "pnlEncabezado";
+        pnlEncabezado.Size = new Size(896, 56);
+        pnlEncabezado.TabIndex = 8;
+        //
+        // lblTitulo
+        //
+        lblTitulo.AutoSize = true;
+        lblTitulo.Location = new Point(12, 12);
+        lblTitulo.Name = "lblTitulo";
+        lblTitulo.Text = "Nuevo presupuesto";
+        //
         // grpCliente
         //
         grpCliente.Controls.Add(lblNombre);
@@ -111,7 +130,7 @@ partial class FrmPresupuesto
         grpCliente.Controls.Add(txtEmail);
         grpCliente.Controls.Add(lblTelefono);
         grpCliente.Controls.Add(txtTelefono);
-        grpCliente.Location = new Point(12, 12);
+        grpCliente.Location = new Point(12, 68);
         grpCliente.Name = "grpCliente";
         grpCliente.Size = new Size(420, 150);
         grpCliente.TabIndex = 0;
@@ -186,7 +205,7 @@ partial class FrmPresupuesto
         grpEvento.Controls.Add(nudAdultos);
         grpEvento.Controls.Add(lblNinos);
         grpEvento.Controls.Add(nudNinos);
-        grpEvento.Location = new Point(12, 170);
+        grpEvento.Location = new Point(12, 226);
         grpEvento.Name = "grpEvento";
         grpEvento.Size = new Size(420, 120);
         grpEvento.TabIndex = 1;
@@ -278,7 +297,7 @@ partial class FrmPresupuesto
         grpSalonMenu.Controls.Add(cmbSalon);
         grpSalonMenu.Controls.Add(lblMenuBase);
         grpSalonMenu.Controls.Add(cmbMenuBase);
-        grpSalonMenu.Location = new Point(12, 298);
+        grpSalonMenu.Location = new Point(12, 354);
         grpSalonMenu.Name = "grpSalonMenu";
         grpSalonMenu.Size = new Size(420, 90);
         grpSalonMenu.TabIndex = 2;
@@ -323,7 +342,7 @@ partial class FrmPresupuesto
         grpEspeciales.Controls.Add(btnAgregarEspecial);
         grpEspeciales.Controls.Add(dgvEspeciales);
         grpEspeciales.Controls.Add(btnQuitarEspecial);
-        grpEspeciales.Location = new Point(12, 396);
+        grpEspeciales.Location = new Point(12, 452);
         grpEspeciales.Name = "grpEspeciales";
         grpEspeciales.Size = new Size(420, 204);
         grpEspeciales.TabIndex = 3;
@@ -423,7 +442,7 @@ partial class FrmPresupuesto
         grpServicios.Controls.Add(btnAgregarServicio);
         grpServicios.Controls.Add(dgvServicios);
         grpServicios.Controls.Add(btnQuitarServicio);
-        grpServicios.Location = new Point(444, 12);
+        grpServicios.Location = new Point(444, 68);
         grpServicios.Name = "grpServicios";
         grpServicios.Size = new Size(440, 230);
         grpServicios.TabIndex = 4;
@@ -521,7 +540,7 @@ partial class FrmPresupuesto
         grpResultado.Controls.Add(lblInvitados);
         grpResultado.Controls.Add(lblTotal);
         grpResultado.Controls.Add(lblError);
-        grpResultado.Location = new Point(444, 250);
+        grpResultado.Location = new Point(444, 306);
         grpResultado.Name = "grpResultado";
         grpResultado.Size = new Size(440, 350);
         grpResultado.TabIndex = 5;
@@ -592,7 +611,7 @@ partial class FrmPresupuesto
         //
         // btnHistorial
         //
-        btnHistorial.Location = new Point(444, 610);
+        btnHistorial.Location = new Point(444, 666);
         btnHistorial.Name = "btnHistorial";
         btnHistorial.Size = new Size(140, 32);
         btnHistorial.TabIndex = 6;
@@ -603,7 +622,7 @@ partial class FrmPresupuesto
         // btnGuardar
         //
         btnGuardar.Enabled = false;
-        btnGuardar.Location = new Point(744, 610);
+        btnGuardar.Location = new Point(744, 666);
         btnGuardar.Name = "btnGuardar";
         btnGuardar.Size = new Size(140, 32);
         btnGuardar.TabIndex = 7;
@@ -615,7 +634,8 @@ partial class FrmPresupuesto
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(896, 654);
+        ClientSize = new Size(896, 710);
+        Controls.Add(pnlEncabezado);
         Controls.Add(grpCliente);
         Controls.Add(grpEvento);
         Controls.Add(grpSalonMenu);
@@ -629,6 +649,8 @@ partial class FrmPresupuesto
         Name = "FrmPresupuesto";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Nuevo presupuesto";
+        pnlEncabezado.ResumeLayout(false);
+        pnlEncabezado.PerformLayout();
         grpCliente.ResumeLayout(false);
         grpCliente.PerformLayout();
         grpEvento.ResumeLayout(false);
@@ -653,6 +675,8 @@ partial class FrmPresupuesto
 
     #endregion
 
+    private Panel pnlEncabezado;
+    private Label lblTitulo;
     private GroupBox grpCliente;
     private Label lblNombre;
     private TextBox txtNombre;

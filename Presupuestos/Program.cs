@@ -8,6 +8,9 @@ namespace Presupuestos;
 
 static class Program
 {
+    // Nombre que aparece en el encabezado del PDF.
+    private const string NombreEmpresa = "Salones & Eventos";
+
     [STAThread]
     static void Main()
     {
@@ -27,7 +30,7 @@ static class Program
         ICatalogoService catalogoService = new CatalogoService(catalogoRepo);
         string carpetaPdf = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Presupuestos");
-        IPdfService pdfService = new PdfService(carpetaPdf);
+        IPdfService pdfService = new PdfService(carpetaPdf, NombreEmpresa);
         IPresupuestoService presupuestoService =
             new PresupuestoService(presupuestoRepo, catalogoRepo, clienteRepo, pdfService);
 

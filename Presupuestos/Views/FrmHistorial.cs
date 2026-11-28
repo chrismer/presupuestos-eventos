@@ -16,6 +16,7 @@ public partial class FrmHistorial : Form
         ArgumentNullException.ThrowIfNull(controller);
 
         InitializeComponent();
+        Tema.Aplicar(this);
 
         this.controller = controller;
         dgvHistorial.AutoGenerateColumns = false;
