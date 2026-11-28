@@ -51,7 +51,7 @@ public class Salon
 
         if (Id != 0)
         {
-            throw new NegocioException("El salón ya tiene un id asignado.");
+            throw new InvalidOperationException("El salón ya tiene un id asignado.");
         }
 
         Id = id;

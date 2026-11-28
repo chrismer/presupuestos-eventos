@@ -52,7 +52,7 @@ public class TipoMenuEspecial
 
         if (Id != 0)
         {
-            throw new NegocioException("El menú especial ya tiene un id asignado.");
+            throw new InvalidOperationException("El menú especial ya tiene un id asignado.");
         }
 
         Id = id;

@@ -54,7 +54,7 @@ public class Cliente
 
         if (Id != 0)
         {
-            throw new NegocioException("El cliente ya tiene un id asignado.");
+            throw new InvalidOperationException("El cliente ya tiene un id asignado.");
         }
 
         Id = id;

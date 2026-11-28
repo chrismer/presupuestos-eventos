@@ -1,0 +1,181 @@
+using Presupuestos.Common.Excepciones;
+using Presupuestos.Dtos;
+using Presupuestos.Mappers;
+using Presupuestos.Models;
+using Presupuestos.Repositories;
+
+namespace Presupuestos.Services;
+
+public class PresupuestoService : IPresupuestoService
+{
+    private const string NumeroSinGuardar = "Sin guardar";
+    private const string TituloSalon = "Salón";
+    private const string TituloMenu = "Menú";
+    private const string TituloServicio = "Servicio adicional";
+
+    private readonly IPresupuestoRepository presupuestoRepo;
+    private readonly ICatalogoRepository catalogoRepo;
+    private readonly IClienteRepository clienteRepo;
+    private readonly IPdfService pdfService;
+
+    public PresupuestoService(
+        IPresupuestoRepository presupuestoRepo,
+        ICatalogoRepository catalogoRepo,
+        IClienteRepository clienteRepo,
+        IPdfService pdfService)
+    {
+        ArgumentNullException.ThrowIfNull(presupuestoRepo);
+        ArgumentNullException.ThrowIfNull(catalogoRepo);
+        ArgumentNullException.ThrowIfNull(clienteRepo);
+        ArgumentNullException.ThrowIfNull(pdfService);
+
+        this.presupuestoRepo = presupuestoRepo;
+        this.catalogoRepo = catalogoRepo;
+        this.clienteRepo = clienteRepo;
+        this.pdfService = pdfService;
+    }
+
+    public PresupuestoDto Calcular(EventoInputDto input)
+    {
+        Presupuesto presupuesto = ArmarPresupuesto(input, NumeroSinGuardar, null);
+        return PresupuestoMapper.ADto(presupuesto);
+    }
+
+    public PresupuestoDto CalcularYGuardar(EventoInputDto input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        // 1. Datos obligatorios del cliente.
+        ValidarDatosCliente(input);
+
+        // 2. Cliente: se reusa si ya existe ese email; si no, se crea y se guarda.
+        Cliente? cliente = clienteRepo.BuscarPorEmail(input.EmailCliente);
+        if (cliente == null)
+        {
+            cliente = new Cliente(input.NombreCliente, input.ApellidoCliente, input.EmailCliente, input.TelefonoCliente);
+            clienteRepo.Guardar(cliente);
+        }
+
+        // 3. Número definitivo, armado y guardado.
+        string numero = presupuestoRepo.ObtenerSiguienteNumero();
+        Presupuesto presupuesto = ArmarPresupuesto(input, numero, cliente);
+        presupuestoRepo.Guardar(presupuesto);
+
+        // 4. PDF y ruta.
+        PresupuestoDto dto = PresupuestoMapper.ADto(presupuesto);
+        string ruta;
+        try
+        {
+            ruta = pdfService.GenerarPdf(dto);
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            // 5. El presupuesto ya quedó guardado; sólo falló el archivo.
+            throw new NegocioException(
+                "El presupuesto se guardó con el número " + numero + ", pero no se pudo generar el PDF: " + ex.Message,
+                ex);
+        }
+
+        presupuesto.AsignarRutaPdf(ruta);
+        presupuestoRepo.Actualizar(presupuesto);
+
+        return PresupuestoMapper.ADto(presupuesto);
+    }
+
+    public List<PresupuestoDto> ListarTodos()
+    {
+        List<PresupuestoDto> resultado = new List<PresupuestoDto>();
+        foreach (Presupuesto p in presupuestoRepo.ObtenerTodos())
+        {
+            resultado.Add(PresupuestoMapper.ADto(p));
+        }
+
+        return resultado;
+    }
+
+    private static void ValidarDatosCliente(EventoInputDto input)
+    {
+        if (string.IsNullOrWhiteSpace(input.NombreCliente))
+        {
+            throw new NegocioException("Para guardar el presupuesto ingresá el nombre del cliente.");
+        }
+
+        if (string.IsNullOrWhiteSpace(input.ApellidoCliente))
+        {
+            throw new NegocioException("Para guardar el presupuesto ingresá el apellido del cliente.");
+        }
+
+        if (string.IsNullOrWhiteSpace(input.EmailCliente))
+        {
+            throw new NegocioException("Para guardar el presupuesto ingresá el email del cliente.");
+        }
+    }
+
+    private Presupuesto ArmarPresupuesto(EventoInputDto input, string numero, Cliente? cliente)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        Evento evento = new Evento(input.FechaEvento, input.DuracionHoras, input.CantidadAdultos, input.CantidadNinos);
+        Presupuesto presupuesto = new Presupuesto(numero, cliente, evento);
+
+        foreach (IFacturable item in ArmarItems(input, evento))
+        {
+            presupuesto.AgregarItem(item);
+        }
+
+        // El dominio valida al calcular (por ejemplo, más menús especiales que invitados).
+        // Se fuerza acá para que el error salga antes de guardar, y no después.
+        presupuesto.CalcularTotal();
+
+        return presupuesto;
+    }
+
+    private List<IFacturable> ArmarItems(EventoInputDto input, Evento evento)
+    {
+        List<IFacturable> items = new List<IFacturable>();
+
+        Salon? salon = catalogoRepo.ObtenerSalonPorId(input.SalonId);
+        if (salon == null)
+        {
+            throw new NegocioException("Elegí un salón de la lista.");
+        }
+
+        int totalInvitados = evento.CalcularTotalInvitados();
+        if (!salon.AdmiteInvitados(totalInvitados))
+        {
+            throw new NegocioException(
+                "El salón " + salon.Nombre + " admite hasta " + salon.CapacidadMaxima +
+                " invitados y el evento tiene " + totalInvitados + ".");
+        }
+
+        items.Add(new ItemLugar(TituloSalon, salon.Nombre, salon.CostoBase));
+
+        TipoMenuBase? menuBase = catalogoRepo.ObtenerMenuBasePorId(input.MenuBaseId);
+        if (menuBase == null)
+        {
+            throw new NegocioException("Elegí un menú base de la lista.");
+        }
+
+        ItemMenu itemMenu = new ItemMenu(TituloMenu, menuBase);
+        foreach (MenuEspecialInputDto especial in input.MenusEspeciales)
+        {
+            TipoMenuEspecial? tipo = catalogoRepo.ObtenerMenuEspecialPorId(especial.MenuEspecialId);
+            if (tipo == null)
+            {
+                throw new NegocioException("Uno de los menús especiales elegidos no existe en el catálogo.");
+            }
+
+            TipoInvitado tipoInvitado = PresupuestoMapper.ATipoInvitado(especial.TipoInvitado);
+            itemMenu.AgregarMenuEspecial(new MenuEspecialSolicitado(tipo, tipoInvitado, especial.Cantidad));
+        }
+
+        items.Add(itemMenu);
+
+        foreach (ServicioInputDto servicio in input.ServiciosAdicionales)
+        {
+            items.Add(new ItemServicioAdicional(TituloServicio, servicio.Descripcion, servicio.Monto));
+        }
+
+        return items;
+    }
+}

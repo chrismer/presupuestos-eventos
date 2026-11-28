@@ -35,7 +35,7 @@ public abstract class ItemFacturable : IFacturable
 
         if (Id != 0)
         {
-            throw new NegocioException("El ítem ya tiene un id asignado.");
+            throw new InvalidOperationException("El ítem ya tiene un id asignado.");
         }
 
         Id = id;

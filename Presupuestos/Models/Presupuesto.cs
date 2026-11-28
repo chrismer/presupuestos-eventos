@@ -134,7 +134,7 @@ public class Presupuesto
 
         if (Id != 0)
         {
-            throw new NegocioException("El presupuesto ya tiene un id asignado.");
+            throw new InvalidOperationException("El presupuesto ya tiene un id asignado.");
         }
 
         Id = id;
