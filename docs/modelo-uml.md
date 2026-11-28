@@ -25,6 +25,33 @@ NegocioException
 + NegocioException(mensaje: string, causa: Exception)
 ```
 
+### FormatoMoneda
+
+Namespace `Presupuestos.Common`.
+
+```
+FormatoMoneda {static}
+------------------------------------------------------------
+- CulturaArgentina: CultureInfo {static} {readOnly}
+------------------------------------------------------------
++ Formatear(monto: decimal): string {static}
+```
+
+### Paleta
+
+Namespace `Presupuestos.Common`. Constantes (`const`, implícitamente estáticas).
+
+```
+Paleta {static}
+------------------------------------------------------------
++ Acento: string = "#1F4E79" {static} {readOnly}
++ AcentoSuave: string = "#DCE6F1" {static} {readOnly}
++ FilaAlterna: string = "#F5F7FA" {static} {readOnly}
++ Borde: string = "#D0D7E2" {static} {readOnly}
++ Texto: string = "#222222" {static} {readOnly}
++ Blanco: string = "#FFFFFF" {static} {readOnly}
+```
+
 ## Models
 
 Namespace `Presupuestos.Models`.

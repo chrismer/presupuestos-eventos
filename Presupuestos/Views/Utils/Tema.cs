@@ -7,8 +7,9 @@ public static class Tema
 {
     private const string NombreFuente = "Segoe UI";
     private const float TamanioFuente = 10F;
-    private const int AltoFila = 30;
-    private const int AltoEncabezadoGrilla = 34;
+
+    // Alto mínimo de fila en unidades lógicas (96 DPI). Se convierte con LogicalToDeviceUnits.
+    private const int AltoMinimoFilaLogico = 28;
 
     public static readonly Color ColorAcento = ColorTranslator.FromHtml(Paleta.Acento);
     public static readonly Color ColorAcentoSuave = ColorTranslator.FromHtml(Paleta.AcentoSuave);
@@ -16,6 +17,8 @@ public static class Tema
     private static readonly Color ColorBorde = ColorTranslator.FromHtml(Paleta.Borde);
     private static readonly Color ColorTexto = ColorTranslator.FromHtml(Paleta.Texto);
     private static readonly Color ColorBotonNeutro = Color.FromArgb(243, 244, 246);
+    private static readonly Color ColorDeshabilitado = Color.FromArgb(229, 231, 235);
+    private static readonly Color ColorTextoDeshabilitado = Color.FromArgb(156, 163, 175);
 
     /// <summary>Fuente, fondo, botones neutros y grillas de todo el formulario.</summary>
     public static void Aplicar(Form form)
@@ -27,17 +30,43 @@ public static class Tema
         AplicarAControles(form.Controls);
     }
 
-    /// <summary>Botón de la acción principal: color de acento y texto blanco.</summary>
+    /// <summary>
+    /// Botón de la acción principal: color de acento y texto blanco cuando está habilitado,
+    /// gris claro con texto gris cuando no.
+    /// </summary>
     public static void AplicarBotonPrincipal(Button boton)
     {
         ArgumentNullException.ThrowIfNull(boton);
 
         boton.FlatStyle = FlatStyle.Flat;
         boton.FlatAppearance.BorderSize = 0;
-        boton.BackColor = ColorAcento;
-        boton.ForeColor = Color.White;
         boton.Font = new Font(NombreFuente, TamanioFuente, FontStyle.Bold);
         boton.Cursor = Cursors.Hand;
+
+        PintarBotonPrincipal(boton);
+        boton.EnabledChanged += BotonPrincipal_EnabledChanged;
+    }
+
+    private static void BotonPrincipal_EnabledChanged(object? sender, EventArgs e)
+    {
+        if (sender is Button boton)
+        {
+            PintarBotonPrincipal(boton);
+        }
+    }
+
+    private static void PintarBotonPrincipal(Button boton)
+    {
+        if (boton.Enabled)
+        {
+            boton.BackColor = ColorAcento;
+            boton.ForeColor = Color.White;
+        }
+        else
+        {
+            boton.BackColor = ColorDeshabilitado;
+            boton.ForeColor = ColorTextoDeshabilitado;
+        }
     }
 
     /// <summary>Label del total: más grande y con el color de acento.</summary>
@@ -88,6 +117,10 @@ public static class Tema
         boton.Cursor = Cursors.Hand;
     }
 
+    /// <summary>
+    /// Sólo cambia colores, fuentes y altos sobre los estilos que ya tiene la grilla: nunca los
+    /// reemplaza, así se conservan la alineación y el formato de cada columna.
+    /// </summary>
     private static void AplicarGrilla(DataGridView grilla)
     {
         grilla.BackgroundColor = Color.White;
@@ -96,10 +129,14 @@ public static class Tema
         grilla.GridColor = ColorBorde;
         grilla.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
 
+        // Altos que escalan con el DPI: el encabezado y las filas se ajustan a la fuente,
+        // con un mínimo cómodo convertido a píxeles del monitor.
+        grilla.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        grilla.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+        grilla.RowTemplate.MinimumHeight = grilla.LogicalToDeviceUnits(AltoMinimoFilaLogico);
+
         grilla.EnableHeadersVisualStyles = false;
         grilla.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-        grilla.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        grilla.ColumnHeadersHeight = AltoEncabezadoGrilla;
         grilla.ColumnHeadersDefaultCellStyle.BackColor = ColorAcentoSuave;
         grilla.ColumnHeadersDefaultCellStyle.ForeColor = ColorTexto;
         grilla.ColumnHeadersDefaultCellStyle.SelectionBackColor = ColorAcentoSuave;
@@ -111,7 +148,5 @@ public static class Tema
         grilla.DefaultCellStyle.SelectionBackColor = ColorAcentoSuave;
         grilla.DefaultCellStyle.SelectionForeColor = ColorTexto;
         grilla.AlternatingRowsDefaultCellStyle.BackColor = ColorFilaAlterna;
-
-        grilla.RowTemplate.Height = AltoFila;
     }
 }
