@@ -89,22 +89,12 @@ public class ItemMenu : ItemFacturable
         return descripcion;
     }
 
-    private int ContarEspecialesAdultos()
-    {
-        return ContarEspeciales(TipoInvitado.Adulto);
-    }
-
-    private int ContarEspecialesNinos()
-    {
-        return ContarEspeciales(TipoInvitado.Nino);
-    }
-
-    private int ContarEspeciales(TipoInvitado tipoInvitado)
+    private int ContarEspeciales(TipoInvitado tipo)
     {
         int total = 0;
         foreach (MenuEspecialSolicitado m in menusEspeciales)
         {
-            if (m.TipoInvitado == tipoInvitado)
+            if (m.TipoInvitado == tipo)
             {
                 total += m.Cantidad;
             }
@@ -116,8 +106,8 @@ public class ItemMenu : ItemFacturable
     /// <summary>Menú base para los invitados que no pidieron especial.</summary>
     private decimal CalcularSubtotalBase(Evento evento)
     {
-        int especialesAdultos = ContarEspecialesAdultos();
-        int especialesNinos = ContarEspecialesNinos();
+        int especialesAdultos = ContarEspeciales(TipoInvitado.Adulto);
+        int especialesNinos = ContarEspeciales(TipoInvitado.Nino);
 
         if (especialesAdultos > evento.CantidadAdultos)
         {

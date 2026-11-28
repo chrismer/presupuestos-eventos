@@ -1,0 +1,301 @@
+# Modelo de dominio en UML
+
+Refleja el código de `Presupuestos/Models` y `Presupuestos/Common` tal como está implementado.
+
+## Convenciones
+
+- Visibilidad: `+` public, `-` private, `#` protected.
+- Atributos y propiedades: `nombre: Tipo`. Métodos: `nombre(parámetro: Tipo): TipoRetorno`.
+- `{readOnly}`: propiedad `{ get; private set; }` o de sólo `get` (nadie de afuera la modifica), o campo `readonly`.
+- `{abstract}`: clase o método abstracto. `{static}`: miembro estático.
+- `Tipo?`: referencia que puede ser null (multiplicidad 0..1).
+- Los miembros heredados no se repiten en las subclases; sí se listan los métodos que la subclase sobreescribe.
+- Los constructores se escriben con el nombre de la clase y sin tipo de retorno.
+
+## Common
+
+### NegocioException
+
+Namespace `Presupuestos.Common.Excepciones`.
+
+```
+NegocioException
+------------------------------------------------------------
++ NegocioException(mensaje: string)
++ NegocioException(mensaje: string, causa: Exception)
+```
+
+## Models
+
+Namespace `Presupuestos.Models`.
+
+### EstadoPresupuesto
+
+```
+«enumeration»
+EstadoPresupuesto
+------------------------------------------------------------
+Pendiente
+Aprobado
+Rechazado
+Vencido
+```
+
+### TipoInvitado
+
+```
+«enumeration»
+TipoInvitado
+------------------------------------------------------------
+Adulto
+Nino
+```
+
+### Cliente
+
+```
+Cliente
+------------------------------------------------------------
++ Id: int {readOnly}
++ Nombre: string {readOnly}
++ Apellido: string {readOnly}
++ Email: string {readOnly}
++ Telefono: string {readOnly}
+------------------------------------------------------------
++ Cliente(nombre: string, apellido: string, email: string, telefono: string)
++ NombreCompleto(): string
++ AsignarId(id: int): void
+```
+
+### Evento
+
+```
+Evento
+------------------------------------------------------------
++ FechaEvento: DateTime {readOnly}
++ DuracionHoras: int {readOnly}
++ CantidadAdultos: int {readOnly}
++ CantidadNinos: int {readOnly}
+------------------------------------------------------------
++ Evento(fechaEvento: DateTime, duracionHoras: int, cantidadAdultos: int, cantidadNinos: int)
++ ActualizarInvitados(nuevosAdultos: int, nuevosNinos: int): void
++ CalcularTotalInvitados(): int
+- ValidarCantidades(adultos: int, ninos: int): void {static}
+```
+
+### Salon
+
+```
+Salon
+------------------------------------------------------------
++ Id: int {readOnly}
++ Nombre: string {readOnly}
++ CostoBase: decimal {readOnly}
++ CapacidadMaxima: int {readOnly}
+------------------------------------------------------------
++ Salon(nombre: string, costoBase: decimal, capacidadMaxima: int)
++ AdmiteInvitados(cantidad: int): bool
++ AsignarId(id: int): void
+```
+
+### TipoMenuBase
+
+```
+TipoMenuBase
+------------------------------------------------------------
++ Id: int {readOnly}
++ Nombre: string {readOnly}
++ CostoUnitarioAdulto: decimal {readOnly}
++ CostoUnitarioNino: decimal {readOnly}
++ UltimaFechaActualizacion: DateOnly {readOnly}
+------------------------------------------------------------
++ TipoMenuBase(nombre: string, costoUnitarioAdulto: decimal, costoUnitarioNino: decimal)
++ ActualizarCostos(nuevoAdulto: decimal, nuevoNino: decimal): void
++ CostoPara(tipoInvitado: TipoInvitado): decimal
++ AsignarId(id: int): void
+- ValidarCostos(costoAdulto: decimal, costoNino: decimal): void {static}
+```
+
+### TipoMenuEspecial
+
+```
+TipoMenuEspecial
+------------------------------------------------------------
++ Id: int {readOnly}
++ Nombre: string {readOnly}
++ CostoUnitarioAdulto: decimal {readOnly}
++ CostoUnitarioNino: decimal {readOnly}
+------------------------------------------------------------
++ TipoMenuEspecial(nombre: string, costoUnitarioAdulto: decimal, costoUnitarioNino: decimal)
++ CostoPara(tipoInvitado: TipoInvitado): decimal
++ AsignarId(id: int): void
+```
+
+### IFacturable
+
+```
+«interface»
+IFacturable
+------------------------------------------------------------
++ CalcularSubtotal(evento: Evento): decimal
++ GenerarDescripcion(): string
+```
+
+### ItemFacturable
+
+```
+ItemFacturable {abstract}
+------------------------------------------------------------
++ Id: int {readOnly}
++ TituloItem: string {readOnly}
+------------------------------------------------------------
+# ItemFacturable(tituloItem: string)
++ CalcularSubtotal(evento: Evento): decimal {abstract}
++ GenerarDescripcion(): string {abstract}
++ AsignarId(id: int): void
+```
+
+### ItemLugar
+
+```
+ItemLugar
+------------------------------------------------------------
++ NombreSalon: string {readOnly}
++ CostoItem: decimal {readOnly}
+------------------------------------------------------------
++ ItemLugar(tituloItem: string, nombreSalon: string, costoItem: decimal)
++ CalcularSubtotal(evento: Evento): decimal
++ GenerarDescripcion(): string
+```
+
+### ItemServicioAdicional
+
+```
+ItemServicioAdicional
+------------------------------------------------------------
++ DetalleServicio: string {readOnly}
++ CostoItem: decimal {readOnly}
+------------------------------------------------------------
++ ItemServicioAdicional(tituloItem: string, detalleServicio: string, costoItem: decimal)
++ CalcularSubtotal(evento: Evento): decimal
++ GenerarDescripcion(): string
+```
+
+### ItemMenu
+
+```
+ItemMenu
+------------------------------------------------------------
+- menusEspeciales: List<MenuEspecialSolicitado> {readOnly}
++ MenuBase: TipoMenuBase {readOnly}
++ PrecioAdulto: decimal {readOnly}
++ PrecioNino: decimal {readOnly}
++ MenusEspeciales: IReadOnlyList<MenuEspecialSolicitado> {readOnly}
+------------------------------------------------------------
++ ItemMenu(tituloItem: string, menuBase: TipoMenuBase)
++ AgregarMenuEspecial(m: MenuEspecialSolicitado): void
++ QuitarMenuEspecial(m: MenuEspecialSolicitado): void
++ CalcularSubtotal(evento: Evento): decimal
++ GenerarDescripcion(): string
+- ContarEspeciales(tipo: TipoInvitado): int
+- CalcularSubtotalBase(evento: Evento): decimal
+- CalcularSubtotalEspeciales(): decimal
+```
+
+### MenuEspecialSolicitado
+
+```
+MenuEspecialSolicitado
+------------------------------------------------------------
++ Tipo: TipoMenuEspecial {readOnly}
++ TipoInvitado: TipoInvitado {readOnly}
++ Cantidad: int {readOnly}
++ PrecioUnitario: decimal {readOnly}
+------------------------------------------------------------
++ MenuEspecialSolicitado(tipo: TipoMenuEspecial, tipoInvitado: TipoInvitado, cantidad: int)
++ CalcularSubtotal(): decimal
+```
+
+### Presupuesto
+
+```
+Presupuesto
+------------------------------------------------------------
+- items: List<IFacturable> {readOnly}
++ Id: int {readOnly}
++ NumeroPresupuesto: string {readOnly}
++ FechaConfeccion: DateTime {readOnly}
++ Estado: EstadoPresupuesto {readOnly}
++ Cliente: Cliente? {readOnly}
++ Evento: Evento {readOnly}
++ RutaPdf: string? {readOnly}
+------------------------------------------------------------
++ Presupuesto(numeroPresupuesto: string, cliente: Cliente?, evento: Evento)
++ AgregarItem(item: IFacturable): void
++ QuitarItem(item: IFacturable): void
++ ObtenerItems(): IReadOnlyList<IFacturable>
++ CalcularTotal(): decimal
++ CambiarEstado(nuevoEstado: EstadoPresupuesto): void
++ PuedeActualizarse(): bool
++ AsignarRutaPdf(ruta: string): void
++ AsignarId(id: int): void
+```
+
+## Relaciones
+
+| Tipo | Origen | Destino | Multiplicidad (origen — destino) | En el código |
+|---|---|---|---|---|
+| Herencia | `NegocioException` | `System.Exception` | — | `: Exception` |
+| Realización | `ItemFacturable` | `IFacturable` | — | `: IFacturable` |
+| Herencia | `ItemLugar` | `ItemFacturable` | — | `: ItemFacturable` |
+| Herencia | `ItemServicioAdicional` | `ItemFacturable` | — | `: ItemFacturable` |
+| Herencia | `ItemMenu` | `ItemFacturable` | — | `: ItemFacturable` |
+| Composición | `Presupuesto` ◆ | `IFacturable` | 1 — 0..* | `items: List<IFacturable>` |
+| Composición | `Presupuesto` ◆ | `Evento` | 1 — 1 | `Evento: Evento` |
+| Asociación | `Presupuesto` → | `Cliente` | 0..* — 0..1 | `Cliente: Cliente?` |
+| Composición | `ItemMenu` ◆ | `MenuEspecialSolicitado` | 1 — 0..* | `menusEspeciales: List<MenuEspecialSolicitado>` |
+| Asociación | `ItemMenu` → | `TipoMenuBase` | 0..* — 1 | `MenuBase: TipoMenuBase` |
+| Asociación | `MenuEspecialSolicitado` → | `TipoMenuEspecial` | 0..* — 1 | `Tipo: TipoMenuEspecial` |
+| Asociación | `Presupuesto` → | `EstadoPresupuesto` | 0..* — 1 | `Estado: EstadoPresupuesto` |
+| Asociación | `MenuEspecialSolicitado` → | `TipoInvitado` | 0..* — 1 | `TipoInvitado: TipoInvitado` |
+| Dependencia | `IFacturable` (y sus implementaciones) | `Evento` | — | parámetro de `CalcularSubtotal(evento: Evento)` |
+| Dependencia | `TipoMenuBase`, `TipoMenuEspecial` | `TipoInvitado` | — | parámetro de `CostoPara(tipoInvitado: TipoInvitado)` |
+| Dependencia | todas las clases de `Models` | `NegocioException` | — | la lanzan en sus validaciones |
+
+Notas:
+- La composición con `Evento` y con los ítems es conceptual: el objeto se recibe por parámetro, pero pertenece a un
+  único presupuesto y no se comparte.
+- Las asociaciones con `TipoMenuBase` y `TipoMenuEspecial` se conservan sólo para el nombre. Los precios se copian
+  al crear el ítem (`PrecioAdulto`, `PrecioNino`, `PrecioUnitario`).
+- `Salon` no tiene relaciones con otras clases del dominio. El service copia su nombre y su costo al crear un
+  `ItemLugar`.
+
+```mermaid
+classDiagram
+    class IFacturable {
+        <<interface>>
+    }
+    class ItemFacturable {
+        <<abstract>>
+    }
+    class EstadoPresupuesto {
+        <<enumeration>>
+    }
+    class TipoInvitado {
+        <<enumeration>>
+    }
+    Exception <|-- NegocioException
+    IFacturable <|.. ItemFacturable
+    ItemFacturable <|-- ItemLugar
+    ItemFacturable <|-- ItemServicioAdicional
+    ItemFacturable <|-- ItemMenu
+    Presupuesto "1" *-- "0..*" IFacturable : items
+    Presupuesto "1" *-- "1" Evento : evento
+    Presupuesto "0..*" --> "0..1" Cliente : cliente
+    Presupuesto "0..*" --> "1" EstadoPresupuesto : estado
+    ItemMenu "1" *-- "0..*" MenuEspecialSolicitado : menusEspeciales
+    ItemMenu "0..*" --> "1" TipoMenuBase : menuBase
+    MenuEspecialSolicitado "0..*" --> "1" TipoMenuEspecial : tipo
+    MenuEspecialSolicitado "0..*" --> "1" TipoInvitado : tipoInvitado
+    IFacturable ..> Evento : usa
+```
