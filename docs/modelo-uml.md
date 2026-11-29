@@ -56,6 +56,19 @@ Paleta {static}
 
 Namespace `Presupuestos.Models`.
 
+### Entidad
+
+Base de todo lo que guarda un repositorio. `Cliente`, `Presupuesto`, `Salon`, `TipoMenuBase`, `TipoMenuEspecial` e
+`ItemFacturable` heredan `Id` y `AsignarId` de esta clase, y no los repiten.
+
+```
+Entidad {abstract}
+------------------------------------------------------------
++ Id: int {readOnly}
+------------------------------------------------------------
++ AsignarId(id: int): void
+```
+
 ### EstadoPresupuesto
 
 ```
@@ -83,7 +96,6 @@ Nino
 ```
 Cliente
 ------------------------------------------------------------
-+ Id: int {readOnly}
 + Nombre: string {readOnly}
 + Apellido: string {readOnly}
 + Email: string {readOnly}
@@ -91,7 +103,6 @@ Cliente
 ------------------------------------------------------------
 + Cliente(nombre: string, apellido: string, email: string, telefono: string)
 + NombreCompleto(): string
-+ AsignarId(id: int): void
 ```
 
 ### Evento
@@ -120,14 +131,12 @@ Evento
 ```
 Salon
 ------------------------------------------------------------
-+ Id: int {readOnly}
 + Nombre: string {readOnly}
 + CostoBase: decimal {readOnly}
 + CapacidadMaxima: int {readOnly}
 ------------------------------------------------------------
 + Salon(nombre: string, costoBase: decimal, capacidadMaxima: int)
 + AdmiteInvitados(cantidad: int): bool
-+ AsignarId(id: int): void
 ```
 
 ### TipoMenuBase
@@ -135,7 +144,6 @@ Salon
 ```
 TipoMenuBase
 ------------------------------------------------------------
-+ Id: int {readOnly}
 + Nombre: string {readOnly}
 + CostoUnitarioAdulto: decimal {readOnly}
 + CostoUnitarioNino: decimal {readOnly}
@@ -144,7 +152,6 @@ TipoMenuBase
 + TipoMenuBase(nombre: string, costoUnitarioAdulto: decimal, costoUnitarioNino: decimal)
 + ActualizarCostos(nuevoAdulto: decimal, nuevoNino: decimal): void
 + CostoPara(tipoInvitado: TipoInvitado): decimal
-+ AsignarId(id: int): void
 - ValidarCostos(costoAdulto: decimal, costoNino: decimal): void {static}
 ```
 
@@ -153,14 +160,12 @@ TipoMenuBase
 ```
 TipoMenuEspecial
 ------------------------------------------------------------
-+ Id: int {readOnly}
 + Nombre: string {readOnly}
 + CostoUnitarioAdulto: decimal {readOnly}
 + CostoUnitarioNino: decimal {readOnly}
 ------------------------------------------------------------
 + TipoMenuEspecial(nombre: string, costoUnitarioAdulto: decimal, costoUnitarioNino: decimal)
 + CostoPara(tipoInvitado: TipoInvitado): decimal
-+ AsignarId(id: int): void
 ```
 
 ### IFacturable
@@ -178,13 +183,11 @@ IFacturable
 ```
 ItemFacturable {abstract}
 ------------------------------------------------------------
-+ Id: int {readOnly}
 + TituloItem: string {readOnly}
 ------------------------------------------------------------
 # ItemFacturable(tituloItem: string)
 + CalcularSubtotal(evento: Evento): decimal {abstract}
 + GenerarDescripcion(): string {abstract}
-+ AsignarId(id: int): void
 ```
 
 ### ItemLugar
@@ -255,7 +258,6 @@ MenuEspecialSolicitado
 Presupuesto
 ------------------------------------------------------------
 - items: List<IFacturable> {readOnly}
-+ Id: int {readOnly}
 + NumeroPresupuesto: string {readOnly}
 + FechaConfeccion: DateTime {readOnly}
 + Estado: EstadoPresupuesto {readOnly}
@@ -272,7 +274,6 @@ Presupuesto
 + PuedeActualizarse(): bool
 + BloqueaSalon(): bool
 + AsignarRutaPdf(ruta: string): void
-+ AsignarId(id: int): void
 ```
 
 ## Relaciones
@@ -280,7 +281,13 @@ Presupuesto
 | Tipo | Origen | Destino | Multiplicidad (origen — destino) | En el código |
 |---|---|---|---|---|
 | Herencia | `NegocioException` | `System.Exception` | — | `: Exception` |
-| Realización | `ItemFacturable` | `IFacturable` | — | `: IFacturable` |
+| Herencia | `Cliente` | `Entidad` | — | `: Entidad` |
+| Herencia | `Presupuesto` | `Entidad` | — | `: Entidad` |
+| Herencia | `Salon` | `Entidad` | — | `: Entidad` |
+| Herencia | `TipoMenuBase` | `Entidad` | — | `: Entidad` |
+| Herencia | `TipoMenuEspecial` | `Entidad` | — | `: Entidad` |
+| Herencia | `ItemFacturable` | `Entidad` | — | `: Entidad, IFacturable` |
+| Realización | `ItemFacturable` | `IFacturable` | — | `: Entidad, IFacturable` |
 | Herencia | `ItemLugar` | `ItemFacturable` | — | `: ItemFacturable` |
 | Herencia | `ItemServicioAdicional` | `ItemFacturable` | — | `: ItemFacturable` |
 | Herencia | `ItemMenu` | `ItemFacturable` | — | `: ItemFacturable` |
@@ -310,6 +317,11 @@ classDiagram
     class IFacturable {
         <<interface>>
     }
+    class Entidad {
+        <<abstract>>
+        +int Id
+        +AsignarId(int id) void
+    }
     class ItemFacturable {
         <<abstract>>
     }
@@ -320,6 +332,12 @@ classDiagram
         <<enumeration>>
     }
     Exception <|-- NegocioException
+    Entidad <|-- Cliente
+    Entidad <|-- Presupuesto
+    Entidad <|-- Salon
+    Entidad <|-- TipoMenuBase
+    Entidad <|-- TipoMenuEspecial
+    Entidad <|-- ItemFacturable
     IFacturable <|.. ItemFacturable
     ItemFacturable <|-- ItemLugar
     ItemFacturable <|-- ItemServicioAdicional

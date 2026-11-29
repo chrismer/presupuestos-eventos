@@ -13,25 +13,33 @@ public class PresupuestoService : IPresupuestoService
     private const string TituloMenu = "Menú";
     private const string TituloServicio = "Servicio adicional";
 
-    private readonly IPresupuestoRepository presupuestoRepo;
-    private readonly ICatalogoRepository catalogoRepo;
-    private readonly IClienteRepository clienteRepo;
+    private readonly IRepository<Presupuesto> presupuestoRepo;
+    private readonly IRepository<Cliente> clienteRepo;
+    private readonly IRepository<Salon> salonRepo;
+    private readonly IRepository<TipoMenuBase> menuBaseRepo;
+    private readonly IRepository<TipoMenuEspecial> menuEspecialRepo;
     private readonly IPdfService pdfService;
 
     public PresupuestoService(
-        IPresupuestoRepository presupuestoRepo,
-        ICatalogoRepository catalogoRepo,
-        IClienteRepository clienteRepo,
+        IRepository<Presupuesto> presupuestoRepo,
+        IRepository<Cliente> clienteRepo,
+        IRepository<Salon> salonRepo,
+        IRepository<TipoMenuBase> menuBaseRepo,
+        IRepository<TipoMenuEspecial> menuEspecialRepo,
         IPdfService pdfService)
     {
         ArgumentNullException.ThrowIfNull(presupuestoRepo);
-        ArgumentNullException.ThrowIfNull(catalogoRepo);
         ArgumentNullException.ThrowIfNull(clienteRepo);
+        ArgumentNullException.ThrowIfNull(salonRepo);
+        ArgumentNullException.ThrowIfNull(menuBaseRepo);
+        ArgumentNullException.ThrowIfNull(menuEspecialRepo);
         ArgumentNullException.ThrowIfNull(pdfService);
 
         this.presupuestoRepo = presupuestoRepo;
-        this.catalogoRepo = catalogoRepo;
         this.clienteRepo = clienteRepo;
+        this.salonRepo = salonRepo;
+        this.menuBaseRepo = menuBaseRepo;
+        this.menuEspecialRepo = menuEspecialRepo;
         this.pdfService = pdfService;
     }
 
@@ -48,14 +56,14 @@ public class PresupuestoService : IPresupuestoService
         // 1. Datos obligatorios del cliente.
         ValidarDatosCliente(input);
 
-        // 2. Cliente: se reusa si ya existe ese email; si no, se crea pero todavía no se guarda.
-        Cliente? clienteExistente = clienteRepo.BuscarPorEmail(input.EmailCliente);
+        // 2. Cliente: se reusa tal cual si ya existe ese email; si no, se crea pero todavía no se guarda.
+        Cliente? clienteExistente = BuscarClientePorEmail(input.EmailCliente);
         bool esClienteNuevo = clienteExistente == null;
         Cliente cliente = clienteExistente
             ?? new Cliente(input.NombreCliente, input.ApellidoCliente, input.EmailCliente, input.TelefonoCliente);
 
         // 3. Número definitivo y armado completo (ArmarPresupuesto termina con CalcularTotal).
-        string numero = presupuestoRepo.ObtenerSiguienteNumero();
+        string numero = ObtenerSiguienteNumero();
         Presupuesto presupuesto = ArmarPresupuesto(input, numero, cliente);
 
         // Recién con todo válido se guarda: primero el cliente nuevo, después el presupuesto.
@@ -108,6 +116,33 @@ public class PresupuestoService : IPresupuestoService
         CambiarEstado(presupuestoId, EstadoPresupuesto.Rechazado);
     }
 
+    /// <summary>Número que tendrá el próximo presupuesto que se guarde. No lo reserva.</summary>
+    private string ObtenerSiguienteNumero()
+    {
+        int siguiente = presupuestoRepo.ObtenerTodos().Count + 1;
+        return "P-" + siguiente.ToString("D4");
+    }
+
+    /// <summary>Busca sin distinguir mayúsculas de minúsculas. Devuelve null si no existe.</summary>
+    private Cliente? BuscarClientePorEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return null;
+        }
+
+        string buscado = email.Trim();
+        foreach (Cliente c in clienteRepo.ObtenerTodos())
+        {
+            if (string.Equals(c.Email, buscado, StringComparison.OrdinalIgnoreCase))
+            {
+                return c;
+            }
+        }
+
+        return null;
+    }
+
     private void CambiarEstado(int presupuestoId, EstadoPresupuesto nuevoEstado)
     {
         Presupuesto? presupuesto = presupuestoRepo.ObtenerPorId(presupuestoId);
@@ -154,7 +189,7 @@ public class PresupuestoService : IPresupuestoService
     {
         ArgumentNullException.ThrowIfNull(especial);
 
-        TipoMenuEspecial? tipo = catalogoRepo.ObtenerMenuEspecialPorId(especial.MenuEspecialId);
+        TipoMenuEspecial? tipo = menuEspecialRepo.ObtenerPorId(especial.MenuEspecialId);
         if (tipo == null)
         {
             throw new NegocioException("Uno de los menús especiales elegidos no existe en el catálogo.");
@@ -193,7 +228,7 @@ public class PresupuestoService : IPresupuestoService
     {
         ArgumentNullException.ThrowIfNull(input);
 
-        Salon? salon = catalogoRepo.ObtenerSalonPorId(input.SalonId);
+        Salon? salon = salonRepo.ObtenerPorId(input.SalonId);
         if (salon == null)
         {
             throw new NegocioException("Elegí un salón de la lista.");
@@ -238,7 +273,7 @@ public class PresupuestoService : IPresupuestoService
 
         items.Add(new ItemLugar(TituloSalon, salon.Nombre, salon.CostoBase));
 
-        TipoMenuBase? menuBase = catalogoRepo.ObtenerMenuBasePorId(input.MenuBaseId);
+        TipoMenuBase? menuBase = menuBaseRepo.ObtenerPorId(input.MenuBaseId);
         if (menuBase == null)
         {
             throw new NegocioException("Elegí un menú base de la lista.");

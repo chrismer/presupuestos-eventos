@@ -3,9 +3,8 @@ using Presupuestos.Common.Excepciones;
 namespace Presupuestos.Models;
 
 /// <summary>Menú base del catálogo, con precio por adulto y por niño.</summary>
-public class TipoMenuBase
+public class TipoMenuBase : Entidad
 {
-    public int Id { get; private set; }
     public string Nombre { get; private set; }
     public decimal CostoUnitarioAdulto { get; private set; }
     public decimal CostoUnitarioNino { get; private set; }
@@ -43,22 +42,6 @@ public class TipoMenuBase
             TipoInvitado.Nino => CostoUnitarioNino,
             _ => throw new NegocioException("El tipo de invitado no es válido.")
         };
-    }
-
-    /// <summary>Lo usa el repositorio al cargar el catálogo.</summary>
-    public void AsignarId(int id)
-    {
-        if (id <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(id), id, "El id del menú base debe ser mayor a cero.");
-        }
-
-        if (Id != 0)
-        {
-            throw new InvalidOperationException("El menú base ya tiene un id asignado.");
-        }
-
-        Id = id;
     }
 
     private static void ValidarCostos(decimal costoAdulto, decimal costoNino)

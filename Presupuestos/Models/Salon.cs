@@ -2,9 +2,8 @@ using Presupuestos.Common.Excepciones;
 
 namespace Presupuestos.Models;
 
-public class Salon
+public class Salon : Entidad
 {
-    public int Id { get; private set; }
     public string Nombre { get; private set; }
     public decimal CostoBase { get; private set; }
     public int CapacidadMaxima { get; private set; }
@@ -39,21 +38,5 @@ public class Salon
         }
 
         return cantidad <= CapacidadMaxima;
-    }
-
-    /// <summary>Lo usa el repositorio al cargar el catálogo.</summary>
-    public void AsignarId(int id)
-    {
-        if (id <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(id), id, "El id del salón debe ser mayor a cero.");
-        }
-
-        if (Id != 0)
-        {
-            throw new InvalidOperationException("El salón ya tiene un id asignado.");
-        }
-
-        Id = id;
     }
 }

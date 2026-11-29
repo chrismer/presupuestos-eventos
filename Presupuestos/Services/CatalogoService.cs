@@ -7,30 +7,39 @@ namespace Presupuestos.Services;
 
 public class CatalogoService : ICatalogoService
 {
-    private readonly ICatalogoRepository catalogoRepo;
+    private readonly IRepository<Salon> salonRepo;
+    private readonly IRepository<TipoMenuBase> menuBaseRepo;
+    private readonly IRepository<TipoMenuEspecial> menuEspecialRepo;
 
-    public CatalogoService(ICatalogoRepository catalogoRepo)
+    public CatalogoService(
+        IRepository<Salon> salonRepo,
+        IRepository<TipoMenuBase> menuBaseRepo,
+        IRepository<TipoMenuEspecial> menuEspecialRepo)
     {
-        ArgumentNullException.ThrowIfNull(catalogoRepo);
+        ArgumentNullException.ThrowIfNull(salonRepo);
+        ArgumentNullException.ThrowIfNull(menuBaseRepo);
+        ArgumentNullException.ThrowIfNull(menuEspecialRepo);
 
-        this.catalogoRepo = catalogoRepo;
+        this.salonRepo = salonRepo;
+        this.menuBaseRepo = menuBaseRepo;
+        this.menuEspecialRepo = menuEspecialRepo;
     }
 
     public CatalogoDto ObtenerCatalogo()
     {
         CatalogoDto dto = new CatalogoDto();
 
-        foreach (Salon s in catalogoRepo.ObtenerSalones())
+        foreach (Salon s in salonRepo.ObtenerTodos())
         {
             dto.Salones.Add(CatalogoMapper.ASalonDto(s));
         }
 
-        foreach (TipoMenuBase m in catalogoRepo.ObtenerMenusBase())
+        foreach (TipoMenuBase m in menuBaseRepo.ObtenerTodos())
         {
             dto.MenusBase.Add(CatalogoMapper.AMenuDto(m));
         }
 
-        foreach (TipoMenuEspecial m in catalogoRepo.ObtenerMenusEspeciales())
+        foreach (TipoMenuEspecial m in menuEspecialRepo.ObtenerTodos())
         {
             dto.MenusEspeciales.Add(CatalogoMapper.AMenuDto(m));
         }

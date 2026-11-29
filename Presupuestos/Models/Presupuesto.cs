@@ -2,11 +2,10 @@ using Presupuestos.Common.Excepciones;
 
 namespace Presupuestos.Models;
 
-public class Presupuesto
+public class Presupuesto : Entidad
 {
     private readonly List<IFacturable> items;
 
-    public int Id { get; private set; }
     public string NumeroPresupuesto { get; private set; }
     public DateTime FechaConfeccion { get; private set; }
     public EstadoPresupuesto Estado { get; private set; }
@@ -128,21 +127,5 @@ public class Presupuesto
         }
 
         RutaPdf = ruta.Trim();
-    }
-
-    /// <summary>Lo usa el repositorio al guardar.</summary>
-    public void AsignarId(int id)
-    {
-        if (id <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(id), id, "El id del presupuesto debe ser mayor a cero.");
-        }
-
-        if (Id != 0)
-        {
-            throw new InvalidOperationException("El presupuesto ya tiene un id asignado.");
-        }
-
-        Id = id;
     }
 }

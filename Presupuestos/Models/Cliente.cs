@@ -2,9 +2,8 @@ using Presupuestos.Common.Excepciones;
 
 namespace Presupuestos.Models;
 
-public class Cliente
+public class Cliente : Entidad
 {
-    public int Id { get; private set; }
     public string Nombre { get; private set; }
     public string Apellido { get; private set; }
     public string Email { get; private set; }
@@ -42,21 +41,5 @@ public class Cliente
     public string NombreCompleto()
     {
         return Nombre + " " + Apellido;
-    }
-
-    /// <summary>Lo usa el repositorio al guardar.</summary>
-    public void AsignarId(int id)
-    {
-        if (id <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(id), id, "El id del cliente debe ser mayor a cero.");
-        }
-
-        if (Id != 0)
-        {
-            throw new InvalidOperationException("El cliente ya tiene un id asignado.");
-        }
-
-        Id = id;
     }
 }
