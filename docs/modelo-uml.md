@@ -150,6 +150,7 @@ TipoMenuBase
 + UltimaFechaActualizacion: DateOnly {readOnly}
 ------------------------------------------------------------
 + TipoMenuBase(nombre: string, costoUnitarioAdulto: decimal, costoUnitarioNino: decimal)
++ Reconstruir(id: int, nombre: string, costoUnitarioAdulto: decimal, costoUnitarioNino: decimal, ultimaFechaActualizacion: DateOnly): TipoMenuBase {static}
 + ActualizarCostos(nuevoAdulto: decimal, nuevoNino: decimal): void
 + CostoPara(tipoInvitado: TipoInvitado): decimal
 - ValidarCostos(costoAdulto: decimal, costoNino: decimal): void {static}
@@ -228,6 +229,7 @@ ItemMenu
 + MenusEspeciales: IReadOnlyList<MenuEspecialSolicitado> {readOnly}
 ------------------------------------------------------------
 + ItemMenu(tituloItem: string, menuBase: TipoMenuBase)
++ Reconstruir(tituloItem: string, menuBase: TipoMenuBase, precioAdulto: decimal, precioNino: decimal, menusEspeciales: IEnumerable<MenuEspecialSolicitado>): ItemMenu {static}
 + AgregarMenuEspecial(m: MenuEspecialSolicitado): void
 + QuitarMenuEspecial(m: MenuEspecialSolicitado): void
 + CalcularSubtotal(evento: Evento): decimal
@@ -248,6 +250,7 @@ MenuEspecialSolicitado
 + PrecioUnitario: decimal {readOnly}
 ------------------------------------------------------------
 + MenuEspecialSolicitado(tipo: TipoMenuEspecial, tipoInvitado: TipoInvitado, cantidad: int)
++ Reconstruir(tipo: TipoMenuEspecial, tipoInvitado: TipoInvitado, cantidad: int, precioUnitario: decimal): MenuEspecialSolicitado {static}
 + CalcularSubtotal(): decimal
 ~ SumarCantidad(cantidad: int): void
 ```
@@ -266,6 +269,7 @@ Presupuesto
 + RutaPdf: string? {readOnly}
 ------------------------------------------------------------
 + Presupuesto(numeroPresupuesto: string, cliente: Cliente?, evento: Evento)
++ Reconstruir(id: int, numeroPresupuesto: string, fechaConfeccion: DateTime, estado: EstadoPresupuesto, rutaPdf: string?, cliente: Cliente, evento: Evento, items: IEnumerable<IFacturable>): Presupuesto {static}
 + AgregarItem(item: IFacturable): void
 + QuitarItem(item: IFacturable): void
 + ObtenerItems(): IReadOnlyList<IFacturable>

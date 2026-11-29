@@ -25,6 +25,23 @@ public class TipoMenuBase : Entidad
         UltimaFechaActualizacion = DateOnly.FromDateTime(DateTime.Today);
     }
 
+    /// <summary>
+    /// Reconstruye un menú base ya guardado, con su fecha de última actualización (el constructor usa la de hoy).
+    /// </summary>
+    public static TipoMenuBase Reconstruir(
+        int id,
+        string nombre,
+        decimal costoUnitarioAdulto,
+        decimal costoUnitarioNino,
+        DateOnly ultimaFechaActualizacion)
+    {
+        // El constructor valida nombre y costos.
+        TipoMenuBase menu = new TipoMenuBase(nombre, costoUnitarioAdulto, costoUnitarioNino);
+        menu.AsignarId(id);
+        menu.UltimaFechaActualizacion = ultimaFechaActualizacion;
+        return menu;
+    }
+
     public void ActualizarCostos(decimal nuevoAdulto, decimal nuevoNino)
     {
         ValidarCostos(nuevoAdulto, nuevoNino);

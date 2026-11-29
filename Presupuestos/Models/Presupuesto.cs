@@ -36,6 +36,46 @@ public class Presupuesto : Entidad
         items = new List<IFacturable>();
     }
 
+    /// <summary>
+    /// Reconstruye un presupuesto ya guardado (por ejemplo, leído de la base). No es para crear uno nuevo:
+    /// para eso está el constructor. Asigna estado, fecha, ruta e ítems directo, sin pasar por
+    /// CambiarEstado, AgregarItem ni AsignarRutaPdf, porque esas reglas son para modificarlo, no para
+    /// volver a cargarlo tal como quedó.
+    /// </summary>
+    public static Presupuesto Reconstruir(
+        int id,
+        string numeroPresupuesto,
+        DateTime fechaConfeccion,
+        EstadoPresupuesto estado,
+        string? rutaPdf,
+        Cliente cliente,
+        Evento evento,
+        IEnumerable<IFacturable> items)
+    {
+        ArgumentNullException.ThrowIfNull(cliente);
+        ArgumentNullException.ThrowIfNull(items);
+
+        if (!Enum.IsDefined(estado))
+        {
+            throw new ArgumentOutOfRangeException(nameof(estado), estado, "El estado guardado no es válido.");
+        }
+
+        // El constructor valida número y evento.
+        Presupuesto presupuesto = new Presupuesto(numeroPresupuesto, cliente, evento);
+        presupuesto.AsignarId(id);
+        presupuesto.FechaConfeccion = fechaConfeccion;
+        presupuesto.Estado = estado;
+        presupuesto.RutaPdf = string.IsNullOrWhiteSpace(rutaPdf) ? null : rutaPdf.Trim();
+
+        foreach (IFacturable item in items)
+        {
+            ArgumentNullException.ThrowIfNull(item);
+            presupuesto.items.Add(item);
+        }
+
+        return presupuesto;
+    }
+
     public void AgregarItem(IFacturable item)
     {
         ArgumentNullException.ThrowIfNull(item);

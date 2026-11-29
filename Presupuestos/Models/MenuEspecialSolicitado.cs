@@ -34,6 +34,26 @@ public class MenuEspecialSolicitado
         PrecioUnitario = tipo.CostoPara(tipoInvitado);
     }
 
+    /// <summary>
+    /// Reconstruye un pedido ya guardado con el precio pactado en su momento, no el del catálogo actual.
+    /// </summary>
+    public static MenuEspecialSolicitado Reconstruir(
+        TipoMenuEspecial tipo,
+        TipoInvitado tipoInvitado,
+        int cantidad,
+        decimal precioUnitario)
+    {
+        if (precioUnitario <= 0)
+        {
+            throw new NegocioException("El precio de un menú especial debe ser mayor a cero.");
+        }
+
+        // El constructor valida tipo, tipo de invitado y cantidad, y copia el precio actual: se reemplaza.
+        MenuEspecialSolicitado pedido = new MenuEspecialSolicitado(tipo, tipoInvitado, cantidad);
+        pedido.PrecioUnitario = precioUnitario;
+        return pedido;
+    }
+
     public decimal CalcularSubtotal()
     {
         return Cantidad * PrecioUnitario;

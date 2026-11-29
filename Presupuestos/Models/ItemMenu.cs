@@ -37,6 +37,43 @@ public class ItemMenu : ItemFacturable
     }
 
     /// <summary>
+    /// Reconstruye un ítem de menú ya guardado, con los precios pactados en su momento (no los del catálogo
+    /// actual). Los especiales se cargan directo, sin AgregarMenuEspecial, que juntaría duplicados.
+    /// </summary>
+    public static ItemMenu Reconstruir(
+        string tituloItem,
+        TipoMenuBase menuBase,
+        decimal precioAdulto,
+        decimal precioNino,
+        IEnumerable<MenuEspecialSolicitado> menusEspeciales)
+    {
+        ArgumentNullException.ThrowIfNull(menusEspeciales);
+
+        if (precioAdulto <= 0)
+        {
+            throw new NegocioException("El precio por adulto del menú debe ser mayor a cero.");
+        }
+
+        if (precioNino <= 0)
+        {
+            throw new NegocioException("El precio por niño del menú debe ser mayor a cero.");
+        }
+
+        // El constructor valida título y menú base, y copia los precios actuales: se reemplazan por los pactados.
+        ItemMenu item = new ItemMenu(tituloItem, menuBase);
+        item.PrecioAdulto = precioAdulto;
+        item.PrecioNino = precioNino;
+
+        foreach (MenuEspecialSolicitado m in menusEspeciales)
+        {
+            ArgumentNullException.ThrowIfNull(m);
+            item.menusEspeciales.Add(m);
+        }
+
+        return item;
+    }
+
+    /// <summary>
     /// Si ya hay un pedido del mismo menú especial para el mismo tipo de invitado, le suma la
     /// cantidad (conserva el precio que ya tenía); si no, lo agrega.
     /// </summary>
