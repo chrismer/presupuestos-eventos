@@ -11,6 +11,12 @@ public static class Tema
     // Alto mínimo de fila en unidades lógicas (96 DPI). Se convierte con LogicalToDeviceUnits.
     private const int AltoMinimoFilaLogico = 28;
 
+    // Títulos de columna con montos o cantidades: van alineados a la derecha.
+    private static readonly HashSet<string> TitulosNumericos = new HashSet<string>
+    {
+        "Total", "Subtotal", "Monto", "Invitados", "Cantidad"
+    };
+
     public static readonly Color ColorAcento = ColorTranslator.FromHtml(Paleta.Acento);
     public static readonly Color ColorAcentoSuave = ColorTranslator.FromHtml(Paleta.AcentoSuave);
     private static readonly Color ColorFilaAlterna = ColorTranslator.FromHtml(Paleta.FilaAlterna);
@@ -145,8 +151,26 @@ public static class Tema
 
         grilla.DefaultCellStyle.BackColor = Color.White;
         grilla.DefaultCellStyle.ForeColor = ColorTexto;
-        grilla.DefaultCellStyle.SelectionBackColor = ColorAcentoSuave;
-        grilla.DefaultCellStyle.SelectionForeColor = ColorTexto;
+        grilla.DefaultCellStyle.SelectionBackColor = ColorAcento;
+        grilla.DefaultCellStyle.SelectionForeColor = Color.White;
         grilla.AlternatingRowsDefaultCellStyle.BackColor = ColorFilaAlterna;
+
+        AlinearColumnasNumericas(grilla);
+    }
+
+    /// <summary>
+    /// Montos y cantidades a la derecha, en las celdas y en el título. Sólo cambia Alignment, así no
+    /// pisa el resto del estilo de la columna ni el del encabezado.
+    /// </summary>
+    private static void AlinearColumnasNumericas(DataGridView grilla)
+    {
+        foreach (DataGridViewColumn columna in grilla.Columns)
+        {
+            if (TitulosNumericos.Contains(columna.HeaderText))
+            {
+                columna.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                columna.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+        }
     }
 }

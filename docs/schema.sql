@@ -5,7 +5,7 @@
 -- y ON CONFLICT DO NOTHING), pero NO corrige una tabla que ya exista con otro diseño: en ese
 -- caso hay que borrarla antes de correr el script.
 --
--- No sigue la página 3 del diagrama (desactualizada). Manda el dominio:
+-- Manda el dominio:
 --   - el salón y la hora de inicio son del evento, y el evento vive en la fila de presupuesto;
 --   - presupuesto_item no apunta al salón: el ítem Lugar guarda el nombre (detalle) y el costo pactado.
 -- Los textos de estado, tipo de invitado y tipo de ítem usan los nombres del enum de C#.
