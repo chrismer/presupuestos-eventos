@@ -306,7 +306,7 @@ Presupuesto
 | Asociación | `MenuEspecialSolicitado` → | `TipoInvitado` | 0..* — 1 | `TipoInvitado: TipoInvitado` |
 | Dependencia | `IFacturable` (y sus implementaciones) | `Evento` | — | parámetro de `CalcularSubtotal(evento: Evento)` |
 | Dependencia | `TipoMenuBase`, `TipoMenuEspecial` | `TipoInvitado` | — | parámetro de `CostoPara(tipoInvitado: TipoInvitado)` |
-| Dependencia | todas las clases de `Models` | `NegocioException` | — | la lanzan en sus validaciones |
+| Dependencia | todas las clases de `Models`, salvo `Entidad` | `NegocioException` | — | la lanzan en sus validaciones (`Entidad.AsignarId` lanza `ArgumentOutOfRangeException` e `InvalidOperationException`) |
 
 Notas:
 - La composición con `Evento` y con los ítems es conceptual: el objeto se recibe por parámetro, pero pertenece a un

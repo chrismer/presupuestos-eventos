@@ -46,17 +46,17 @@ Un solo proyecto WinForms; cada carpeta es un namespace y una capa.
 
 | Capa | Carpeta | Qué hace |
 |---|---|---|
-| Vista | `Views/`, `Views/Utils/` | Lee controles, arma DTOs, llama al controller y muestra lo que vuelve. No calcula ni valida reglas de negocio. |
+| Vista | `Views/`, `Views/Utils/` | Lee controles, arma DTOs, llama al controller y muestra lo que vuelve. No calcula ni valida reglas de negocio; sólo no pide el cálculo si falta salón o menú, o si hay 0 invitados (precondición de pantalla de `FrmPresupuesto`). |
 | Controller | `Controllers/` | Recibe los pedidos de la vista y delega en los services. |
 | Service | `Services/` | Orquesta: convierte DTOs en dominio, busca en repositorios, controla disponibilidad, guarda y genera el PDF. |
-| Mapper | `Mappers/` | Traducción pura dominio → DTO (sin repositorios ni cálculos: el total se lo pide al dominio). |
+| Mapper | `Mappers/` | Traducción pura dominio → DTO y, para el tipo de invitado, DTO → dominio (`ATipoInvitado`). Sin repositorios ni cálculos: el total se lo pide al dominio. |
 | Repositorio | `Repositories/` | Guarda y lee entidades: en memoria (`Memoria/`) o en PostgreSQL (`Postgres/`). |
 | Datos | `Data/` | `ConexionDb`: abre conexiones a Neon. |
 | Dominio | `Models/` | Las reglas y los cálculos: subtotales, total, validaciones, superposición de horarios. |
 | DTOs | `Dtos/` | Cajas de datos entre capas. La vista sólo conoce DTOs. |
 | Transversal | `Common/` | `NegocioException`, `FormatoMoneda` (es-AR) y `Paleta` (colores). Lo puede usar cualquier capa. |
 
-**Regla de dependencias:** siempre hacia abajo, View → Controller → Service → Repository, sin saltear capas.
+**Regla de dependencias:** siempre hacia abajo, View → Controller → Service → Repository → Data, sin saltear capas.
 `Program.cs` es el *composition root*: es el único lugar que crea las implementaciones concretas y las inyecta por
 constructor.
 
@@ -88,9 +88,9 @@ Diagramas:
 3. Los menús especiales se descuentan del menú base por tipo de invitado (100 adultos con 5 vegetarianos: el menú base se cobra a 95).
 4. `IFacturable` es el contrato que usa `Presupuesto`; `ItemFacturable` es la base abstracta común de los tres ítems.
 5. Una sola interfaz de repositorio, `IRepository<T>`, con dos implementaciones intercambiables: memoria (por defecto) y PostgreSQL.
-6. El número de presupuesto se asigna recién al guardar; mientras se carga el formulario dice "Sin guardar".
+6. El número de presupuesto se asigna recién al guardar; antes, el formulario muestra "Presupuesto: -" mientras faltan datos o hay un error, y "Presupuesto: Sin guardar" cuando el cálculo sale bien.
 7. `CalcularYGuardar` no guarda nada hasta que todo es válido: primero arma y valida, después guarda cliente y presupuesto.
-8. Disponibilidad del salón por fecha y horario: la regla de superposición vive en `Evento.SeSuperponeCon`; Pendiente y Aprobado bloquean el salón, Rechazado lo libera.
+8. Disponibilidad del salón por fecha y horario: la regla de superposición vive en `Evento.SeSuperponeCon`; Pendiente y Aprobado bloquean el salón; Rechazado y Vencido lo liberan.
 9. Errores de negocio con `NegocioException` (la vista muestra su mensaje); los errores inesperados van a un mensaje genérico en `Program`.
 10. En PostgreSQL cada repositorio lee su tabla una sola vez y guarda en una caché; el presupuesto se guarda con sus ítems en una sola transacción.
 
